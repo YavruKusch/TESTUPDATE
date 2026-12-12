@@ -244,7 +244,7 @@
   .hx-tab.hx-an:active{transform:none;}
   .hx-tab.hx-an::before{content:"";position:absolute;left:50%;top:-12px;bottom:8px;width:96px;margin-left:-48px;border-radius:16px;z-index:-1;
     background:linear-gradient(#ffdf5e,#ffc21f);border:3px solid #9a5300;box-shadow:inset 0 3px 0 rgba(255,255,255,0.5),0 5px 0 #d98200;}
-  .hx-s1{left:0;top:6px;}.hx-s2{left:0;top:92px;}.hx-s3{right:0;top:48px;}
+  .hx-s2{left:0;top:6px;}.hx-s3{right:0;top:48px;}
   /* Niedrige Bildschirme: Brett und Logo kleiner, damit der Spielen-Knopf ueber der Leiste bleibt */
   @media (max-height:700px){.hx-logo{margin-top:10px;}.hx-wort{font-size:52px;}.hx-stage{min-height:116px;margin-bottom:8px;}.hx-dio{width:200px;margin:-18px 0 -16px;}.hx-s2{top:64px;}.hx-s3{top:34px;}.hx-side .hx-rnd{width:40px;height:40px;}.hx-hint{margin-top:8px;padding:6px 10px;}.hx-appk{margin-top:8px;padding:4px 10px 4px 5px;}.hx-appk img{width:28px;height:28px;}.hx-appk small{display:none;}}
   @media (prefers-reduced-motion:reduce){.hx-press,.hx-rnd,.hx-face,.hx-sheet,.hx-scrim{transition:none;}}
@@ -2457,171 +2457,13 @@ async function saveAccountProfile(key,patch){
   await stoSet(PROFILE_KEY(key),merged);
   return{...merged,key};
 }
-// ── Friends System ──────────────────────────────────────────
-const FLIST_KEY=u=>'ww_friends/'+u;
-const FR_KEY=u=>'ww_freq/'+u;
+// ── Presence (Online-Status; Freundesliste und Einladungen gibt es im Browser nicht mehr) ──
 const PRESENCE_KEY=u=>'ww_presence/'+u;
-const INVITE_KEY=u=>'ww_invites/'+u;
-// ww_friends/$uid/$friendUid:true (Kindknoten statt JSON-Array) — jede Seite schreibt
-// nur die eigene UID als Schluessel, dadurch keine Cross-User-Permission-Denied mehr
-// (Firebase-Regel erlaubte frueher nur auth.uid===$uid, ein zweiter User konnte die
-// Liste des ersten also nie beschreiben -> einseitige/kaputte Freundschaften).
-async function getFriendKeys(uid){
-  let v;
-  try{const snap=await window.db.ref(FLIST_KEY(uid)).once('value');v=snap.val();}
-  catch(e){return[];}
-  dlTrack(FLIST_KEY(uid),v);
-  if(!v)return[];
-  if(typeof v==='string'){
-    // Alt-Format (JSON-String-Array) -> einmalig auf Kindknoten migrieren (best-effort)
-    let arr=[];try{arr=JSON.parse(v)||[];}catch(e){}
-    if(!Array.isArray(arr))arr=[];
-    try{
-      // update() statt set(): die neue ww_friends-Regel hat KEIN .write am $uid-Parent,
-      // set()/remove() dort werden immer abgelehnt. update() ist ein Multi-Path-Write,
-      // Firebase prueft jede Kind-Regel ($friendUid) einzeln -> Migration klappt.
-      // Ohne diese Migration wuerde der naechste accept-Kind-Write den Alt-String
-      // ueberschreiben und die komplette alte Freundesliste zerstoeren.
-      if(arr.length){
-        const updates={};arr.forEach(k=>{updates[k]=true;});
-        await window.db.ref(FLIST_KEY(uid)).update(updates);
-      }
-      // leeres Alt-Format: String bleibt stehen (Parent-Delete waere denied) — harmlos
-    }catch(e){/* Migration best-effort: Liste trotzdem zurueckgeben */}
-    return arr;
-  }
-  return Object.keys(v);
-}
-async function hasFriend(uid,otherUid){
-  return (await getFriendKeys(uid)).indexOf(otherUid)>=0;
-}
-async function sendFriendRequestByKey(fromKey,toKey){
-  if(!toKey||!fromKey)return{err:'friends_notFound'};
-  if(toKey===fromKey)return{err:'friends_self'};
-  const target=await stoGet(PROFILE_KEY(toKey));
-  if(!target)return{err:'friends_notFound'};
-  if(await hasFriend(fromKey,toKey))return{err:'friends_already'};
-  // Prüfen ob wir IHNEN bereits eine Anfrage geschickt haben (korrekte Richtung)
-  const existing=await stoGet(FR_KEY(toKey)+'/'+fromKey);
-  if(existing)return{err:'friends_alreadySent'};
-  await stoSet(FR_KEY(toKey)+'/'+fromKey,{from:fromKey,ts:Date.now()});
-  return{ok:true};
-}
-async function sendFriendRequest(fromKey,toName){
-  const rec=await stoGet(USERNAME_KEY(toName));
-  const toKey=rec&&rec.uid?rec.uid:null;
-  if(!toKey)return{err:'friends_notFound'};
-  if(toKey===fromKey)return{err:'friends_self'};
-  if(await hasFriend(fromKey,toKey))return{err:'friends_already'};
-  // Pruefen ob wir IHNEN bereits eine Anfrage geschickt haben (korrekte Richtung)
-  const existing=await stoGet(FR_KEY(toKey)+'/'+fromKey);
-  if(existing)return{err:'friends_alreadySent'};
-  await stoSet(FR_KEY(toKey)+'/'+fromKey,{from:fromKey,ts:Date.now()});
-  return{ok:true};
-}
-async function acceptFriendRequest(myKey,fromKey){
-  await window.db.ref(FLIST_KEY(myKey)+'/'+fromKey).set(true);
-  await window.db.ref(FLIST_KEY(fromKey)+'/'+myKey).set(true);
-  await stoDel(FR_KEY(myKey)+'/'+fromKey);
-  return{ok:true};
-}
-async function declineFriendRequest(myKey,fromKey){
-  await stoDel(FR_KEY(myKey)+'/'+fromKey);
-}
-async function removeFriend(myKey,friendKey){
-  await window.db.ref(FLIST_KEY(myKey)+'/'+friendKey).remove();
-  await window.db.ref(FLIST_KEY(friendKey)+'/'+myKey).remove();
-}
 async function setPresence(key,online,name){
   try{await window.db.ref(PRESENCE_KEY(key)).update({online:online,lastSeen:Date.now(),name:name||null});}catch(e){}
 }
 async function setGamePresence(key,inGame,lobbyId){
   try{await window.db.ref(PRESENCE_KEY(key)).update({inGame:inGame,lobbyId:lobbyId||null});}catch(e){}
-}
-// Online-Status aus einem ww_presence-Knoten. Ohne Herzschlag seit 90 s gilt der Freund als offline
-// (der Knoten bleibt z.B. stehen, wenn ein Handy die App einfriert, statt die Verbindung zu trennen).
-function praesenzStatus(p){
-  const an=!!(p&&p.online&&(Date.now()-p.lastSeen<90000));
-  return{status:an?(p.inGame?'in_game':'online'):'offline',lobbyId:an&&p.inGame&&p.lobbyId?p.lobbyId:null};
-}
-// Freundesliste LIVE statt alle 30 s komplett neu (Firebase-Kosten): jedes Profil (bis 8 KB) EINMAL
-// je Bildschirm, danach nur kleine Listener auf Liste, Anfragen und Online-Status — wie die
-// Lobby-Liste nur bei SICHTBAREM Tab. Die Uhr liest nichts aus Firebase, sie wertet nur lastSeen neu
-// aus. Gemeldet wird erst, wenn alle Profile und Online-Staende da sind, und hoechstens alle 500 ms
-// (eine Flut von Aenderungen kostet also kein Rendern je Nachricht). Rueckgabe: Abmelde-Funktion.
-function freundeBeobachten(myKey,melden){
-  const profil=Object.create(null),angefragt=Object.create(null),praesenz=Object.create(null),pAb=Object.create(null);
-  const fRef=window.db.ref(FLIST_KEY(myKey)),aRef=window.db.ref(FR_KEY(myKey));
-  let freunde=null,anfragen=null,dran=false,tot=false,uhr=null,plan=null,zuletzt=0;
-  const rang=s=>s==='offline'?1:s==='online'?0:-1;
-  function ausgeben(){
-    if(tot||!freunde||!anfragen)return;
-    const aKeys=Object.keys(anfragen);
-    if(freunde.some(k=>!(k in profil)||!(k in praesenz))||aKeys.some(k=>!(k in profil)))return;
-    melden(
-      freunde.filter(k=>profil[k]).map(k=>Object.assign({},profil[k],praesenzStatus(praesenz[k]))).sort((a,b)=>rang(a.status)-rang(b.status)),
-      aKeys.filter(k=>profil[k]).map(k=>Object.assign({},profil[k],{ts:(anfragen[k]||{}).ts}))
-    );
-  }
-  function bald(){
-    if(plan||tot)return;
-    plan=setTimeout(()=>{plan=null;zuletzt=Date.now();ausgeben();},Math.max(0,500-(Date.now()-zuletzt)));
-  }
-  function profilLaden(k){
-    if(angefragt[k])return;
-    angefragt[k]=1;
-    stoGet(PROFILE_KEY(k)).then(p=>{profil[k]=p?Object.assign({},p,{key:k}):null;bald();});
-  }
-  function praesenzAn(k){
-    if(pAb[k])return;
-    const ref=window.db.ref(PRESENCE_KEY(k));
-    const cb=snap=>{const v=snap.val();dlTrack('ww_presence/x',v);praesenz[k]=v;bald();};
-    ref.on('value',cb,()=>{praesenz[k]=null;bald();}); // verweigert = offline, statt die Liste zu blockieren
-    pAb[k]=()=>{ref.off('value',cb);delete pAb[k];delete praesenz[k];};
-  }
-  function setzeFreunde(keys){
-    freunde=keys;
-    Object.keys(pAb).forEach(k=>{if(keys.indexOf(k)<0)pAb[k]();});
-    keys.forEach(k=>{profilLaden(k);if(dran)praesenzAn(k);});
-    bald();
-  }
-  const onFreunde=snap=>{
-    const v=snap.val();dlTrack(FLIST_KEY(myKey),v);
-    // Alt-Format (JSON-String): getFriendKeys migriert auf Kindknoten, danach meldet sich der Listener neu
-    if(typeof v==='string'){getFriendKeys(myKey).then(k=>{if(!tot)setzeFreunde(k);});return;}
-    setzeFreunde(v?Object.keys(v):[]);
-  };
-  const onAnfragen=snap=>{
-    const v=snap.val();dlTrack(FR_KEY(myKey),v);
-    anfragen=kinderParsen(v);
-    Object.keys(anfragen).forEach(profilLaden);
-    bald();
-  };
-  function anhaengen(){
-    if(dran||tot)return;
-    dran=true;
-    // verweigerter Lesezugriff = leere Liste (wie frueher der catch-Zweig), nie endloses Laden
-    fRef.on('value',onFreunde,()=>setzeFreunde([]));aRef.on('value',onAnfragen,()=>{anfragen={};bald();});
-    if(freunde)freunde.forEach(praesenzAn);
-    uhr=setInterval(bald,15000);
-  }
-  function abhaengen(){
-    if(!dran)return;
-    dran=false;
-    fRef.off('value',onFreunde);aRef.off('value',onAnfragen);
-    Object.keys(pAb).forEach(k=>pAb[k]());
-    clearInterval(uhr);
-  }
-  const onVis=()=>{if(document.hidden)abhaengen();else anhaengen();};
-  onVis();
-  document.addEventListener('visibilitychange',onVis);
-  return()=>{tot=true;abhaengen();clearTimeout(plan);document.removeEventListener('visibilitychange',onVis);};
-}
-async function sendLobbyInvite(toKey,fromKey,fromName,code,gameType){
-  await stoSet(INVITE_KEY(toKey),{from:fromKey,fromName:fromName,code:code,type:gameType||'1v1',ts:Date.now()});
-}
-async function clearInvite(key){
-  await stoDel(INVITE_KEY(key));
 }
 // Wendet ein Spielergebnis auf ein Stats-Objekt an (nur Online; modeKey z.B. 'classic','blitz','2v2')
 function applyMatchResult(stats,won,modeKey){
@@ -2948,7 +2790,7 @@ function RankedScreen({account,t,darkMode,goBack,onStart,features,wsRouter}){
 // mode 'weltliga' (Neusenden nach einem Verbindungsabbruch inklusive), Gefunden-Moment mit beiden Flaggen, Live-Zeile.
 // Die Tabelle steht direkt darunter (Tunay 2026-09-26) und weiter als Reiter in der Rangliste. data-wl = Griffe fuer den Browser-Test
 // (wrongway-server/scripts/online-e2e/weltliga.mjs).
-function WeltligaScreen({account,t,lang,darkMode,goBack,wsRouter,onLogin,onClip}){
+function WeltligaScreen({account,t,lang,darkMode,goBack,wsRouter,onLogin,onClip,autoStart}){
   const[wl,setWl]=React.useState(null);            // {land,neu,ab,mein} vom Server (wl_land)
   const[wlFehler,setWlFehler]=React.useState('');const[wlLimit,setWlLimit]=React.useState(''); // wlLimit: keine Tickets mehr (Server zuenderticket.js, d.tk.naechste = ms bis zum naechsten) - eigener Zustand, die Landwahl-Antwort wl_land raeumt wlFehler
   const[suche,setSuche]=React.useState(null);      // {LAND: Zahl} — live
@@ -3015,6 +2857,12 @@ function WeltligaScreen({account,t,lang,darkMode,goBack,wsRouter,onLogin,onClip}
     verbRef.current=v;
     return function(){v.zu();if(verbRef.current===v)verbRef.current=null;};
   },[account?account.key:null,!!queue]);
+  // Von der Zeile in der Online-Liste geoeffnet: sobald das Land da ist, einmal direkt suchen (ohne Land bleibt die Landwahl)
+  const autoRef=React.useRef(false);
+  React.useEffect(function(){
+    if(!autoStart||autoRef.current||!account||!wl||!wl.land||queue||wlLimit)return;
+    autoRef.current=true;joinQueue();
+  },[autoStart,account,wl,queue,wlLimit]);
   React.useEffect(function(){
     if(!queue)return;
     var s=0,iv=setInterval(function(){s++;setElapsed(s);},1000);
@@ -3951,277 +3799,6 @@ function LeaderboardScreen({t,darkMode,goBack,account,lang,startTab}){
   );
 }
 
-function SpectatorScreen({lobbyId,t,darkMode,goBack,account}){
-  const[gs,setGs]=React.useState(null);
-  const[gone,setGone]=React.useState(false);
-  const[specCount,setSpecCount]=React.useState(0);
-  const[myEmote,setMyEmote]=React.useState(null); // {type,id} — zuletzt gesendetes Emote
-  const[otherEmotes,setOtherEmotes]=React.useState([]); // von anderen Zuschauern
-  const SC=Math.min(Math.floor((Math.min(window.innerWidth,440)-48)/COLS),Math.floor((window.innerHeight*0.55)/ROWS));
-  const SW=Math.max(4,Math.round(SC*0.2));
-  // Zuschauer-Eintrag unter der eigenen Anmelde-ID (Gast = anonyme Anmeldung): die Datenbank-Regel nimmt nur sie an
-  const myKey=account?account.key:((window.firebase&&firebase.auth&&firebase.auth().currentUser&&firebase.auth().currentUser.uid)||SESSION);
-  const myName=account?account.name:GUEST_ID;
-  React.useEffect(()=>{
-    if(!lobbyId||!window.db)return;
-    // Spielstand live ueber WS verfolgen (Race/Classic/Duell/Blitz laufen server-autoritativ
-    // ueber WebSocket, nicht mehr ueber barricade_game_<id> in Firebase — der alte Firebase-
-    // Listener sah dadurch nie ein Update, das Brett stand fuer Zuschauer still).
-    if(WS_ENABLED){
-      // Namen/Map/Groesse kommen NUR im spectate_state-Snapshot mit; die relayten
-      // Folge-Updates (type:'state') tragen nur pos/walls/barr/amZug/winner -> Meta aus
-      // dem Snapshot merken und mit jedem Zug mischen. Alle anderen Relay-Typen
-      // (Chat, Emotes, Rematch, ...) ignorieren — sonst wuerde jedes dieser Pakete
-      // das Brett auf Startpositionen zuruecksetzen.
-      let meta={nameA:'',nameB:'',map:'classic',duelSize:'standard'};
-      WSNET.watchRoom(lobbyId,d=>{
-        if(d.type==='spectate_denied'||d.type==='spectate_end'){setGone(true);return;}
-        if(d.type==='spectate_state'){
-          const st=d.settings||{};
-          meta={nameA:(d.namen&&d.namen[0])||'',nameB:(d.namen&&d.namen[1])||'',
-            map:st.map==='duel'?'duel':'classic',duelSize:st.size==='blitz'?'blitz':'standard'};
-        }else if(d.type!=='state'){return;}
-        const g={
-          pA:(d.pos&&d.pos[0])||{r:ROWS-1,c:2}, pB:(d.pos&&d.pos[1])||{r:ROWS-1,c:6},
-          walls:d.walls||[], barrLeft:{A:(d.barr&&d.barr[0])||0,B:(d.barr&&d.barr[1])||0},
-          turn:d.amZug===0?'A':'B', winner:d.winner===0?'A':d.winner===1?'B':null,
-          nameA:meta.nameA, nameB:meta.nameB, map:meta.map, duelSize:meta.duelSize
-        };
-        applyBoardSize(g.map,g.duelSize);
-        setGs(g);
-      });
-    }
-    // Anwesenheit registrieren
-    const sRef=window.db.ref('ww_spec/'+lobbyId+'/'+myKey);
-    sRef.set({ts:Date.now(),name:myName});
-    sRef.onDisconnect().remove();
-    // Zuschauer-Anzahl live
-    const scRef=window.db.ref('ww_spec/'+lobbyId);
-    const scCb=scRef.on('value',snap=>{const v=snap.val();setSpecCount(v?Object.keys(v).length:0);});
-    // Andere Zuschauer-Emotes empfangen
-    const eRef=window.db.ref('ww_spec_emote/'+lobbyId);
-    const initTs=Date.now();
-    const eCb=eRef.on('value',snap=>{
-      const v=snap.val();
-      if(!v||!v.type||!v.ts||v.ts<initTs-300||v.from===myKey)return;
-      const id=v.ts+Math.random();
-      setOtherEmotes(prev=>[...prev.slice(-3),{type:v.type,id,name:v.name||'?'}]);
-      setTimeout(()=>setOtherEmotes(prev=>prev.filter(e=>e.id!==id)),3000);
-    });
-    return()=>{
-      if(WS_ENABLED)WSNET.unwatchRoom();
-      scRef.off('value',scCb);
-      eRef.off('value',eCb);
-      sRef.remove();
-    };
-  },[lobbyId]);
-
-  const sendEmote=type=>{
-    if(!lobbyId||!window.db)return;
-    const id=Date.now();
-    window.db.ref('ww_spec_emote/'+lobbyId).set({type,ts:id,from:myKey,name:myName});
-    setMyEmote({type,id});
-    setTimeout(()=>setMyEmote(m=>m&&m.id===id?null:m),2500);
-  };
-
-  const dk=darkMode;
-  const card='var(--card)';
-  const border='var(--border)';
-  const txt='var(--text)';
-  const muted='var(--subtle)';
-  const walls=gs?new Set(gs.walls||[]):new Set();
-  const pA=gs?gs.pA:{r:ROWS-1,c:2};
-  const pB=gs?gs.pB:{r:ROWS-1,c:6};
-  const wallOverlay='linear-gradient(180deg,rgba(255,255,255,0.2) 0%,rgba(255,255,255,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,0.3) 73%,rgba(0,0,0,0.1) 100%), ';
-  const wallEls=[...walls].map(key=>{
-    const a=key.split('-');const ty=a[0],r=+a[1],c=+a[2];const isH=ty==='H';
-    const wc=dk?'#e2e8f0':'#1e293b';
-    return <div key={key} style={{position:'absolute',
-      left:isH?c*SC:(c+1)*SC-SW/2,top:isH?(r+1)*SC-SW/2:r*SC,
-      width:isH?2*SC:SW,height:isH?SW:2*SC,
-      background:wallOverlay+wc,borderRadius:4,zIndex:10,overflow:'hidden',
-      boxShadow:'inset 0 1.5px 1px rgba(255,255,255,0.28),inset 0 -2px 3px rgba(0,0,0,0.5),inset 0 0 0 1px rgba(0,0,0,0.1),0 4px 8px rgba(0,0,0,0.5),0 2px 3px rgba(0,0,0,0.35)'}}>
-      <div className="ww-wall-gloss"/>
-    </div>;
-  });
-  const SpecStone=({pos,p})=>{
-    const sz=Math.round(SC*0.72),off=(SC-sz)/2;
-    return <div style={{position:'absolute',left:pos.c*SC+off,top:pos.r*SC+off,width:sz,height:sz,zIndex:20,
-      transition:'left 0.25s cubic-bezier(0.34,1.56,0.64,1),top 0.25s cubic-bezier(0.34,1.56,0.64,1)'}}>
-      <div className="ww-stone" style={{width:sz,height:sz,position:'relative'}}>
-        <div style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',borderRadius:'50%',
-          background:`radial-gradient(circle at 38% 32%, ${PC[p]}, ${PD[p]} 100%)`,
-          boxShadow:`inset 0 2px 3px rgba(255,255,255,0.28),inset 0 -4px 7px rgba(0,0,0,0.4),inset 0 0 0 1px rgba(0,0,0,0.12),0 4px 7px rgba(0,0,0,0.4)`}}/>
-        <div className="ww-stone-tex"/>
-        <div className="ww-stone-sheen"/>
-      </div>
-    </div>;
-  };
-  const SPEC_EMOTES=['laugh','cry','angry','confused'];
-  return(
-    <div style={{display:'flex',flexDirection:'column',alignItems:'center',minHeight:'100vh',
-      paddingTop:'calc(env(safe-area-inset-top) + 20px)',paddingBottom:24,
-      background:'transparent',position:'fixed',inset:0,zIndex:1,
-      overflowY:'auto',WebkitOverflowScrolling:'touch',touchAction:'pan-y',overscrollBehavior:'contain'}}>
-      <MenuBG dark={darkMode}/>
-      <button onClick={goBack} style={{position:'fixed',top:'calc(env(safe-area-inset-top) + 14px)',left:14,
-        background:card,border:'1.5px solid '+border,
-        cursor:'pointer',fontSize:13,gap:4,padding:'7px 12px 7px 8px',borderRadius:20,display:'flex',alignItems:'center',justifyContent:'center',
-        zIndex:100,color:txt,fontWeight:700,fontFamily:'system-ui,-apple-system,sans-serif'}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>{t('tutBack')}</button>
-      <div style={{position:'relative',zIndex:1,width:'100%',maxWidth:440,padding:'0 16px'}}>
-        {/* Header */}
-        <div style={{textAlign:'center',marginBottom:10,paddingTop:48}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:9,marginBottom:8}}>
-            <div style={{width:32,height:32,borderRadius:10,
-              background:'linear-gradient(#3f7df2,#1d47a6)',
-              display:'flex',alignItems:'center',justifyContent:'center',
-              boxShadow:'0 5px 16px rgba(99,102,241,0.5),inset 0 1px 0 rgba(255,255,255,0.4),inset 0 -3px 6px rgba(49,46,129,0.6)'}}>
-              <BrickWallIcon size={18} light/>
-            </div>
-            <div className="hx-on" style={{fontSize:18,letterSpacing:-0.2}}>{t('title')}</div>
-          </div>
-          <div style={{display:'flex',justifyContent:'center'}}>
-          <div style={{display:'inline-flex',alignItems:'center',gap:6,padding:'4px 12px',
-            borderRadius:20,background:'rgba(239,68,68,0.12)',marginBottom:6}}>
-            <div style={{width:7,height:7,borderRadius:'50%',background:'#ef4444',animation:'pulse 1.2s ease-in-out infinite'}}/>
-            <span style={{fontSize:11,fontWeight:800,color:'#ef4444',letterSpacing:1}}>LIVE</span>
-            {specCount>0&&<span style={{display:'inline-flex',alignItems:'center',gap:3,fontSize:11,fontWeight:800,color:'#ef4444',opacity:0.8}}><span style={{opacity:0.6}}>{'\u00b7'}</span><EyeIcon size={11} color="#ef4444"/>{specCount}</span>}
-          </div>
-          </div>
-          {gone?(
-            <div style={{fontSize:14,color:muted,fontWeight:600,marginTop:8,display:'flex',alignItems:'center',justifyContent:'center',gap:6}}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-1.5 3.5L16 11H5"/></svg>{t('gameOver')}
-            </div>
-          ):gs&&gs.winner?(
-            <div style={{fontSize:16,fontWeight:900,color:gs.winner==='A'?'#ef4444':'#3b82f6',marginTop:4,display:'flex',alignItems:'center',justifyContent:'center',gap:6}}>
-              <div style={{width:12,height:12,borderRadius:'50%',background:gs.winner==='A'?'#ef4444':'#3b82f6'}}/>
-              {gs.winner==='A'?(gs.nameA||t('red')):(gs.nameB||t('blue'))} {t('wins')}
-            </div>
-          ):gs?(
-            <div style={{fontSize:13,fontWeight:700,color:gs.turn==='A'?'#ef4444':'#3b82f6',marginTop:4,display:'flex',alignItems:'center',justifyContent:'center',gap:6}}>
-              <div style={{width:10,height:10,borderRadius:'50%',background:gs.turn==='A'?'#ef4444':'#3b82f6'}}/>
-              {gs.turn==='A'?(gs.nameA||t('red')):(gs.nameB||t('blue'))} {t('turn')}
-            </div>
-          ):null}
-        </div>
-        {/* Spielerkarten */}
-        <div className="ww-players" style={{width:COLS*SC+26,margin:'0 auto 9px'}}>
-          {['A','B'].map((p,idx)=>{
-            const active=gs&&gs.turn===p&&!gs.winner;
-            const nm=p==='A'?(gs&&gs.nameA||t('red')):(gs&&gs.nameB||t('blue'));
-            const wl=gs&&gs.barrLeft?(gs.barrLeft[p]||0):0;
-            return(
-              <React.Fragment key={p}>
-              <div className={"ww-pcard p"+p+(active?" live":" dim")}>
-                <div className="ww-sheen2"/>
-                <div className="ww-figslot">
-                  <div className="ww-stone" style={{width:38,height:38,position:'relative'}}>
-                    <div style={{position:'absolute',top:0,left:0,width:'100%',height:'100%',borderRadius:'50%',
-                      background:`radial-gradient(circle at 38% 32%, ${PC[p]}, ${PD[p]} 100%)`,
-                      boxShadow:`inset 0 2px 3px rgba(255,255,255,0.28),inset 0 -4px 7px rgba(0,0,0,0.4),inset 0 0 0 1px rgba(0,0,0,0.12),0 3px 6px rgba(0,0,0,0.4)`}}/>
-                    <div className="ww-stone-tex"/>
-                    <div className="ww-stone-sheen"/>
-                  </div>
-                </div>
-                <div className="ww-pinfo">
-                  <div className="ww-pname">{nm}</div>
-                  <div className="ww-pwalls">
-                    <svg width="12" height="12" viewBox="0 0 24 24" style={{opacity:0.85}}><g fill="currentColor"><rect x="2" y="5" width="9" height="5" rx="1"/><rect x="13" y="5" width="9" height="5" rx="1"/><rect x="7" y="12" width="10" height="5" rx="1"/></g></svg>
-                    {wl}
-                  </div>
-                </div>
-              </div>
-              {idx===0&&<div className="ww-vs"><div className="ww-vt">VS</div><div className="ww-vd"><i/><i/><i/></div></div>}
-              </React.Fragment>
-            );
-          })}
-        </div>
-        {/* Ziel oben */}
-        <div className="ww-goalext t" style={{width:COLS*SC+26,margin:'0 auto',color:gs&&gs.map==='duel'?PC['A']:'#16a34a'}}>
-          <span className="ln"/><span className="ar">{'\u25b2'}</span>
-          <span className="ln"/>
-        </div>
-        {/* Brett (v8) */}
-        <div style={{position:'relative',width:COLS*SC+26,margin:'0 auto',borderRadius:24,padding:13,
-          background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
-          <div className="ww-edge ww-edge-t" style={{opacity:dk?0.85:0.5}}/>
-          <div className="ww-edge ww-edge-b" style={{opacity:dk?0.85:0.5}}/>
-          <div className="ww-stud ww-stud-l"/><div className="ww-stud ww-stud-r"/>
-          <div style={{position:'relative',width:COLS*SC,height:ROWS*SC,borderRadius:14,overflow:'hidden',
-            background:'linear-gradient(170deg,var(--hx-ca),var(--hx-cb))',
-            boxShadow:'inset 0 3px 9px rgba(0,0,0,0.1)'}}>
-            <div className="ww-board-tex" style={{opacity:0}}/>
-            <div className="ww-board-veins" style={{opacity:0}}/>
-            <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,pointerEvents:'none',zIndex:0,background:dk?'radial-gradient(120% 65% at 50% -6%,rgba(125,160,220,0.1),transparent 48%)':'radial-gradient(120% 65% at 50% -6%,rgba(255,255,255,0.5),transparent 48%)'}}/>
-            <div style={{position:'absolute',top:0,left:0,right:0,height:SC,pointerEvents:'none',zIndex:1,
-              background:`linear-gradient(180deg,${gs&&gs.map==='duel'?'#ef4444':'#22c55e'}28 0%,${gs&&gs.map==='duel'?'#ef4444':'#22c55e'}12 60%,transparent 100%)`,
-              boxShadow:`inset 0 0 0 1.5px ${gs&&gs.map==='duel'?'#ef4444':'#22c55e'}55,inset 0 2px 10px ${gs&&gs.map==='duel'?'#ef4444':'#22c55e'}33`,
-              animation:'ww-goalpulse 3s ease-in-out infinite'}}/>
-            {gs&&gs.map==='duel'&&<div style={{position:'absolute',bottom:0,left:0,right:0,height:SC,pointerEvents:'none',zIndex:1,
-              background:'linear-gradient(0deg,rgba(59,130,246,0.16) 0%,rgba(59,130,246,0.07) 60%,transparent 100%)',
-              boxShadow:'inset 0 0 0 1.5px rgba(59,130,246,0.33),inset 0 -2px 10px rgba(59,130,246,0.2)',
-              animation:'ww-goalpulse 3s ease-in-out infinite'}}/>}
-            <div style={{position:'absolute',top:0,left:0,right:0,bottom:0,pointerEvents:'none',zIndex:0,
-              backgroundImage:`linear-gradient(rgba(19,37,74,0.3) 1px,transparent 1px),linear-gradient(90deg,rgba(19,37,74,0.3) 1px,transparent 1px),radial-gradient(circle at 0 0, rgba(19,37,74,0.45) 1.4px, transparent 2px)`,
-              backgroundSize:`${SC}px ${SC}px,${SC}px ${SC}px,${SC}px ${SC}px`}}/>
-            {wallEls}
-            {gs&&<SpecStone pos={pA} p="A"/>}
-            {gs&&<SpecStone pos={pB} p="B"/>}
-          </div>
-        </div>
-        {/* Ziel unten */}
-        <div className="ww-goalext b" style={{width:COLS*SC+26,margin:'8px auto 0',color:gs&&gs.map==='duel'?PC['B']:'var(--subtle)',opacity:gs&&gs.map==='duel'?1:0.4}}>
-          <span className="ln"/>
-          {gs&&gs.map==='duel'&&<span className="ar">{'\u25bc'}</span>}
-          <span className="ln"/>
-        </div>
-        {/* Andere Zuschauer-Emotes */}
-        {otherEmotes.length>0&&(
-          <div style={{display:'flex',gap:6,marginTop:8,flexWrap:'wrap',justifyContent:'center'}}>
-            {otherEmotes.map(e=>(
-              <div key={e.id} style={{display:'inline-flex',alignItems:'center',gap:5,
-                padding:'4px 10px',borderRadius:12,
-                background:'rgba(139,92,246,0.12)',border:'1px solid rgba(139,92,246,0.2)',
-                animation:'fadeSlideUp 0.25s ease-out both',fontSize:11,color:txt,fontWeight:700}}>
-                <EyeIcon size={9} color={muted}/>
-                <EmoteChar color="#8b5cf6" dark="#6d28d9" type={e.type} size={20}/>
-              </div>
-            ))}
-          </div>
-        )}
-        {/* Eigenes gesendetes Emote */}
-        {myEmote&&(
-          <div style={{display:'flex',justifyContent:'center',marginTop:8,animation:'trophy-pop 0.3s ease-out both'}}>
-            <EmoteChar color="#8b5cf6" dark="#6d28d9" type={myEmote.type} size={30}/>
-          </div>
-        )}
-        {/* Emote-Picker */}
-        <div style={{marginTop:14,padding:'12px',borderRadius:16,
-          background:card,border:'1.5px solid '+border,
-          boxShadow:'0 4px 16px rgba(0,0,0,0.08)'}}>
-          <div style={{fontSize:10,fontWeight:700,letterSpacing:1,color:muted,textAlign:'center',marginBottom:10,textTransform:'uppercase',display:'flex',alignItems:'center',justifyContent:'center',gap:5}}>
-            <EyeIcon size={11} color={muted}/> {t('spectatorReact')}
-          </div>
-          <div style={{display:'flex',gap:8,justifyContent:'center'}}>
-            {SPEC_EMOTES.map(type=>(
-              <button key={type} onClick={()=>sendEmote(type)} style={{
-                width:52,height:52,borderRadius:16,border:'1.5px solid '+border,
-                background:myEmote&&myEmote.type===type?'rgba(139,92,246,0.15)':card,
-                cursor:'pointer',padding:0,display:'flex',alignItems:'center',justifyContent:'center',
-                fontFamily:'system-ui,-apple-system,sans-serif',
-                boxShadow:myEmote&&myEmote.type===type?'0 0 0 2px #8b5cf6':'none',
-                transition:'all 0.15s'}}>
-                <EmoteHead color="#8b5cf6" dark="#6d28d9" type={type} size={36}/>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-// XP → Level (Tunay 2026-09-29): Level n-1 -> n kostet 100 + 1,5*n^2 XP; xpFuerLevel(n) = Gesamt-XP bis Level n.
-// ZEICHENGLEICH mit dem Server (index.js) und der App (account-helpers.js) — prueft xptest.js im Server-Repo.
 function xpFuerLevel(n){ return Math.ceil(100 * n + n * (n + 1) * (2 * n + 1) / 4); }
 function levelAusXp(totalXp){ var x = typeof totalXp === 'number' ? totalXp : 0, lv = 0; while (lv < 100 && x >= xpFuerLevel(lv + 1)) lv++; return lv; }
 
@@ -4500,15 +4077,12 @@ function App(){
     setAccount(null);setShowOptions(false);setNavDir('back');setScreen('menu');
   };
   // ── Presence / Friends / Invite ──────────────────────────
-  const[friendLobbyState,setFriendLobbyState]=useState(null);
-  const[pendingInvite,setPendingInvite]=useState(null);
-  const[friendReqCount,setFriendReqCount]=useState(0);
   const[globalStats,setGlobalStats]=useState({online:0,inGame:0});
+  const[wlAuto,setWlAuto]=useState(false); // true: Weltliga-Bildschirm startet die Suche sofort (Zeile in der Online-Liste)
   const[wlTop,setWlTop]=useState([]); // Weltliga-Top-3 (Laendercodes) fuer den Menue-Knopf
-  const[spectateId,setSpectateId]=useState(null);
   const[adminCfg,setAdminCfg]=useState(DEFAULT_ADMIN_CFG); // frueh deklariert: wird unten in useEffect-Deps genutzt (sonst Safari TDZ)
   useEffect(()=>{
-    if(screen!=='menu')return;
+    if(screen!=='menu'&&screen!=='online')return; // 'online': Zeile "Weltliga" oben in der Lobby-Liste zeigt, wer gerade sucht
     if(adminCfg.maintenance)return;
     let cancelled=false;
     const load=async()=>{
@@ -4521,7 +4095,7 @@ function App(){
       }catch(e){}
     };
     load();
-    const iv=setInterval(load,30000);
+    const iv=setInterval(load,screen==='online'?15000:30000);
     return()=>{cancelled=true;clearInterval(iv);};
   },[screen,adminCfg.maintenance]);
   // Weltliga-Top-3 der Woche im Menue-Knopf (Tunay 2026-09-26), leere Woche -> Allzeit. Einmal je Menue-Besuch vom
@@ -4557,104 +4131,6 @@ function App(){
       setPresence(k,false,getDisplayName(account));
     };
   },[account,adminCfg.maintenance]);
-  useEffect(()=>{
-    if(WS_ENABLED)return; // WS-Modus: Trampolin uebernimmt den Match-Start
-    if(!friendLobbyState||!window.db)return;
-    let cancelled=false;
-    const ref=window.db.ref('barricade_lobby_'+friendLobbyState.code);
-    const cb=ref.on('value',snap=>{
-      if(cancelled)return;
-      const lob=snap.val();
-      dlTrack('barricade_lobby_x',lob);
-      if(!lob)return;
-      const players=Object.keys(lob.players||{});
-      if(players.length>=2){
-        const code=friendLobbyState.code;
-        setFriendLobbyState(null);
-        // Initialen Spielstand schreiben (inkl. Map), damit der Gast starten kann
-        const myName=getDisplayName(account);
-        const plArr=Object.values(lob.players||{});
-        const oppName=(plArr.find(p=>p&&p.name!==myName)||{}).name||'';
-        const mapNow=lob.map||selectedMap;
-        const dsNow=lob.duelSize||'standard';
-        CUR_MAP=mapNow;
-        applyBoardSize(mapNow,dsNow);
-        const spH=startPos(mapNow);
-        const gs={pA:{...spH.A},pB:{...spH.B},walls:[],barrLeft:{A:gameBarr,B:gameBarr},turn:Math.random()<0.5?'A':'B',winner:null,moves:[],rematchA:false,rematchB:false,rematchDeclined:null,gameNum:1,chaosItem:null,hammers:hammerMode?makeHammers():[],hammerHeld:{A:false,B:false},tm:gameTimeMode,map:mapNow,duelSize:dsNow,nameA:myName,nameB:oppName,accountKeyA:account?account.key:null,accountKeyB:null,lastUpdated:Date.now()};
-        stoSet('barricade_game_'+code,gs);
-        lastOnlineTs.current=gs.lastUpdated;
-        setPlayerNames({A:myName,B:oppName});
-        initGame('online','A',code,false,undefined,false,mapNow,dsNow,gs.turn);
-      }
-    });
-    return()=>{cancelled=true;ref.off('value',cb);};
-  },[friendLobbyState]);
-  // Einladungen: Push-Listener statt 5s-Poll. Laeuft die ganze Session (nicht nur im
-  // Menü) — sonst verpasst man Einladungen, die eintreffen waehrend man z.B. im
-  // Profil/Freunde-Screen ist; das Popup selbst wird ohnehin nur im Menü gerendert.
-  // Read nur beim Anhaengen + wenn wirklich eine Einladung kommt/verschwindet.
-  // Der 60s-Ablauf wird rein lokal per Timer ausgeblendet (kein DB-Read).
-  useEffect(()=>{
-    if(!account||!window.db)return;
-    const ref=window.db.ref(INVITE_KEY(account.key));
-    let expireTimer=null;
-    let hadInvite=false;
-    const cb=ref.on('value',snap=>{
-      const raw=snap.val();
-      dlTrack('ww_invites/x',raw);
-      let inv=null;try{inv=raw?JSON.parse(raw):null;}catch(e){inv=null;}
-      if(expireTimer){clearTimeout(expireTimer);expireTimer=null;}
-      const age=inv?Date.now()-inv.ts:1e9;
-      if(inv&&age<60000){
-        // Hoerbares Feedback nur beim ERSTEN Eintreffen (nicht bei jedem Listener-Refire)
-        if(!hadInvite){try{playSound('pickup');}catch(e){}try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}}
-        hadInvite=true;
-        setPendingInvite(inv);
-        expireTimer=setTimeout(function(){setPendingInvite(null);},60000-age);
-      }else{
-        hadInvite=false;
-        setPendingInvite(null);
-      }
-    });
-    return()=>{ref.off('value',cb);if(expireTimer)clearTimeout(expireTimer);};
-  },[account]);
-  // Freundschaftsanfragen: Push-Listener statt 12s-Poll (Badge im Menü).
-  // on('value') laedt nur beim Anhaengen + bei echten Aenderungen. Der alte Poll
-  // klopfte alle 12s bei Firebase an — jeder Read kostet Verbindungs-Overhead,
-  // auch wenn der Knoten leer ist (skaliert linear mit jedem eingeloggten Spieler).
-  useEffect(()=>{
-    if(!account||!window.db)return;
-    const ref=window.db.ref(FR_KEY(account.key));
-    const cb=ref.on('value',snap=>{
-      const v=snap.val()||{};
-      dlTrack('ww_freq/x',v);
-      setFriendReqCount(Object.keys(v).length);
-    });
-    return()=>ref.off('value',cb);
-  },[account]);
-  // Freund einladen: Lobby erstellen + Einladung senden
-  const doInviteFriend=async(friendKey,friendName)=>{
-    if(!account)return;
-    const code=randId(4);
-    if(WS_ENABLED){
-      // Privater WS-Raum; Einladung weiter ueber Firebase (ww_invites)
-      WSNET.openLobby(code,{map:selectedMap,size:duelSize,barr:gameBarr,tm:gameTimeMode,ch:chaosMode?1:0,dp:dropMode,hm:hammerMode?1:0,hd:hammerDrops,fb:0,priv:1},{name:account.name,akey:account.key},wsLobbyTrampRef.current);
-    }else{
-      const lobby={host:SESSION,players:{},status:'waiting',map:selectedMap,duelSize:duelSize,tm:gameTimeMode,ch:chaosMode,br:gameBarr,dp:dropMode,hm:hammerMode,hd:hammerDrops,lastUpdated:Date.now()};
-      lobby.players[SESSION]={name:account.name,joinedAt:Date.now()};
-      await stoSet('barricade_lobby_'+code,lobby);
-    }
-    await sendLobbyInvite(friendKey,account.key,account.name,code,'1v1');
-    setFriendLobbyState({code:code,friendKey:friendKey,friendName:friendName});
-    setNavDir('fwd');setScreen('friends');
-  };
-  const doCancelFriendInvite=async()=>{
-    if(!friendLobbyState)return;
-    if(WS_ENABLED){try{WSNET.leaveRoom();}catch(e){}}
-    else await stoDel('barricade_lobby_'+friendLobbyState.code);
-    await clearInvite(friendLobbyState.friendKey);
-    setFriendLobbyState(null);
-  };
   const openOppProfile=async()=>{
     if(!oppAccountKey)return;
     var oppName=playerNames[onlineRole==='A'?'B':'A']||'?';
@@ -4690,53 +4166,6 @@ function App(){
     setNavDir('fwd');
     initGame('online',role,code,false,tm,true,rmap,rsize);
   };
-  // Einladung annehmen: Lobby betreten
-  const doAcceptInvite=async()=>{
-    if(!pendingInvite||!account)return;
-    const code=pendingInvite.code;
-    await clearInvite(account.key);
-    setPendingInvite(null);
-    if(WS_ENABLED){
-      // WS-Modus: direkt dem privaten Raum beitreten, Trampolin uebernimmt
-      setLobbyId(code);setOnlineRole('B');setPrivateCode(null);
-      joinCancelledRef.current=false;
-      setNavDir('fwd');setScreen('waiting');
-      WSNET.joinRoom(code,{name:account.name,akey:account.key},wsLobbyTrampRef.current);
-      return;
-    }
-    try{
-      const lob=await stoGet('barricade_lobby_'+code);
-      if(lob){
-        const players=Object.assign({},lob.players||{});
-        players[SESSION]={name:account.name,joinedAt:Date.now()};
-        await stoSet('barricade_lobby_'+code,Object.assign({},lob,{players:players}));
-        // Map & Optionen des Einladenden übernehmen, damit Gast korrekt spawnt/rendert
-        if(lob.map!==undefined){setSelectedMap(lob.map);CUR_MAP=lob.map;}
-        if(lob.tm!==undefined)setGameTimeMode(lob.tm);
-        if(lob.ch!==undefined)setChaosMode(!!lob.ch);
-        if(lob.br!==undefined)setGameBarr(lob.br);
-        if(lob.dp!==undefined)setDropMode(lob.dp);
-        if(lob.hm!==undefined)setHammerMode(!!lob.hm);
-        if(lob.hd!==undefined)setHammerDrops(lob.hd);
-      }
-    }catch(e){}
-    setLobbyId(code);setOnlineRole('B');setPrivateCode(null);
-    joinCancelledRef.current=false;
-    setNavDir('fwd');setScreen('waiting');
-    // Auf initialen Spielstand des Einladenden warten (Listener statt Polling)
-    {
-      const gs=await waitForGame(code,30000);
-      if(joinCancelledRef.current)return;
-      if(gs){
-        lastOnlineTs.current=gs.lastUpdated;
-        if(gs.nameA||gs.nameB)setPlayerNames({A:gs.nameA||'',B:gs.nameB||''});
-        setOppAccountKey(gs.accountKeyA||null);
-        const gmap=gs.map||selectedMap;
-        initGame('online','B',code,false,gs.tm,false,gmap,gs.duelSize||'standard',gs.turn);return;
-      }
-    }
-    if(!joinCancelledRef.current){setNavDir('back');setScreen('friends');}
-  };
   const[adminCfgReady,setAdminCfgReady]=useState(false);
   const[showTutorial,setShowTutorial]=useState(false);
   const[tutStep,setTutStep]=useState(0);
@@ -4755,7 +4184,6 @@ function App(){
   const[oppProfileModal,setOppProfileModal]=useState(null);
   const[spectatorCount,setSpectatorCount]=useState(0);
   const[specEmotes,setSpecEmotes]=useState([]); // [{type,id,from}] - Zuschauer-Emotes // {name,stats,ranked,profilePublic,loading}
-  const[addFriendSent,setAddFriendSent]=useState(false);
   const[seriesScore,setSeriesScore]=useState({A:0,B:0});
   const[winEmoji,setWinEmoji]=useState('');
   const[danceSpeed,setDanceSpeed]=useState('slow');
@@ -5307,7 +4735,7 @@ function App(){
   const myTurn=gameMode==='online'?turn===onlineRole:(gameMode==='pvc'?turn==='A':true);
   const canDrag=!winner&&!aiThinking&&myTurn&&barrLeft[turn]>0&&screen==='game'&&!matchIntro;
   const meRole=gameMode==='online'?onlineRole:(gameMode==='pvc'?'A':turn);
-  const backMap={modeConfig:'menu',difficulty:'menu',friendPlay:'menu',online:'menu',lobbyConfig:'online',auth:'menu',profile:'menu',friends:'menu',spectate:'friends',ranked:'menu',weltliga:'menu',leaderboard:'menu',replayHistory:'menu',legal:'menu'};
+  const backMap={modeConfig:'menu',difficulty:'menu',friendPlay:'menu',online:'menu',lobbyConfig:'online',auth:'menu',profile:'menu',ranked:'menu',weltliga:'menu',leaderboard:'menu',replayHistory:'menu',legal:'menu'};
   const navTo=(target)=>{setNavDir('fwd');setScreen(target);};
   const goBack=()=>{const tgt=backMap[screen];if(!tgt)return;setNavDir('back');setScreen(tgt);};
   const pageAnim=navDir==='back'?'slide-in-left 0.38s cubic-bezier(0.22,1,0.36,1) both':'slide-in-right 0.38s cubic-bezier(0.22,1,0.36,1) both';
@@ -5630,7 +5058,6 @@ function App(){
     const classicSecs=tm==='classic-3'?180:tm==='classic-5'?300:tm==='classic-8'?480:0;
     setTimeLeft({A:classicSecs,B:classicSecs});
     setFlash('');setAiThinking(false);setGiveUpArmed(false);
-    setAddFriendSent(false);
     setDragging(null);setPreviewKey(null);setSnapPos(null);
     setRematchA(false);setRematchB(false);setRematchDeclined(null);setOppLeft(false);setOppOffline(false);
     setChatMsgs([]);setChatInput('');
@@ -5684,7 +5111,7 @@ function App(){
       wsMetaRef.current={map:mapS,duelSize:sizeS,nameA:nm[0]||null,nameB:nm[1]||null,myRole:role,hm:!!st.hm,
         wl:(st.rankedMode==='weltliga'&&st.lands&&wlIstLand(st.lands[0])&&wlIstLand(st.lands[1]))?[st.lands[0],st.lands[1]]:null};
       setOppAccountKey(role==='A'?(ak[1]||null):(ak[0]||null));
-      setPendingInvite(null);setFriendLobbyState(null);setPrivateCode(null);setFlash('');
+      setPrivateCode(null);setFlash('');
       setNavDir('fwd');
       if(st.ranked){
         var _rm=st.rankedMode==='duel'?'duel':'classic';
@@ -5702,7 +5129,7 @@ function App(){
       var stF=d.settings||{};var nmF=d.namen||[];var akF=d.akeys||[];
       var codeF=d.code||WSNET.roomId; var myNr=d.deineNummer;
       try{WSNET.close();}catch(e){}
-      setPendingInvite(null);setFriendLobbyState(null);setPrivateCode(null);setFlash('');
+      setPrivateCode(null);setFlash('');
       var mapF=stF.map==='duel'?'duel':'classic'; var dsF=stF.size==='blitz'?'blitz':'standard';
       var brF=parseInt(stF.barr,10);if(!(brF>=1&&brF<=25))brF=10;
       if(myNr===0){
@@ -7523,25 +6950,6 @@ function App(){
           <span><b>{t('hxAppKarte')}</b><small>{t('hxAppKarteText')}</small></span>
           <span className="hx-chev">{'›'}</span>
         </button>
-        {pendingInvite&&(
-          <div className="hx-plate" style={{marginTop:12,padding:'11px 13px'}}>
-            <div style={{fontSize:14,fontWeight:800,display:'flex',alignItems:'center',gap:6}}>
-              <GamepadIcon size={16} color="currentColor"/> <b>{pendingInvite.fromName}</b> {t('friends_incomingInvite')}
-            </div>
-            <div style={{display:'flex',gap:8,marginTop:9}}>
-              <button onClick={doAcceptInvite} style={{flex:1,padding:'9px',borderRadius:11,
-                background:'#ffc21f',color:'#13254a',border:'3px solid #9a5300',
-                cursor:'pointer',fontWeight:800,fontSize:14,fontFamily:'inherit'}}>
-                {t('friends_join')}
-              </button>
-              <button onClick={()=>{clearInvite(account.key);setPendingInvite(null);}} style={{flex:1,padding:'9px',borderRadius:11,
-                background:'transparent',border:'3px solid var(--hx-line)',color:'var(--hx-ink)',
-                cursor:'pointer',fontWeight:800,fontSize:14,fontFamily:'inherit'}}>
-                {t('friends_decline')}
-              </button>
-            </div>
-          </div>
-        )}
         <div className="hx-logo">
           {kopfWerbung?(
             <div ref={function(el){if(el&&window.WWWerbung)WWWerbung.kopf(el);}} style={{width:320,maxWidth:'100%',height:100,margin:'0 auto 4px'}}/>
@@ -7562,13 +6970,6 @@ function App(){
           )}
         </div>
         <div className="hx-stage">
-          <button className="hx-side hx-s1" data-e2e="freunde" onClick={()=>{setNavDir('fwd');setScreen('friends');}}>
-            <span className="hx-rnd">
-              <PeopleIcon size={20} color="currentColor"/>
-              {(pendingInvite||friendReqCount>0)&&<span className="hx-bdg">{friendReqCount>0?(friendReqCount>9?'9+':friendReqCount):''}</span>}
-            </span>
-            <span className="hx-on">{t('friends')}</span>
-          </button>
           <button className="hx-side hx-s2" onClick={openTutorial}>
             <span className="hx-rnd"><BookIcon size={20} color="currentColor"/></span>
             <span className="hx-on">{t('hxHelp')}</span>
@@ -7618,7 +7019,7 @@ function App(){
           <div className="hx-sheet-l">
         {/* Menue-Reihenfolge (Tunay 2026-09-26, King of the Hill + Ranked umgestellt 2026-10-16): Weltliga (groesser, Flaggen-Mosaik), King of the Hill (orange), Online (lila), Ranked (gelb), Bot (grau), Freunde, danach 2v2 + Lokal */}
         {feat('online')&&(
-          <button data-wl="menu" onClick={()=>{setNavDir('fwd');setScreen('weltliga');}} className="mi-btn" style={{
+          <button data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}} className="mi-btn" style={{
             width:'100%',minHeight:116,padding:0,marginBottom:4,position:'relative',overflow:'hidden',
             background:'#0f172a',border:'3px solid var(--hx-line)',borderRadius:20,cursor:'pointer',
             boxShadow:'0 5px 0 var(--hx-line),0 14px 18px -8px var(--hx-sh)',
@@ -7670,10 +7071,6 @@ function App(){
           icon={<PeopleIcon size={19} color="#fff"/>} iconBg="linear-gradient(135deg,#ef4444,#8b5cf6)"
           title={'2 vs 2'} desc={t('teamModeDesc')}
           onClick={()=>{setTv2Resume(false);setNavDir('fwd');setScreen('twovtwo');}}/>}
-        {feat('local')&&<MenuItem hx
-          icon={<PhoneIcon size={19}/>} iconBg="linear-gradient(135deg,#14b8a6,#0d9488)"
-          title={t('localPlay')} desc={t('localDesc')}
-          onClick={()=>initGame('pvp',undefined,null,false,undefined,false,selectedMap)}/>}
           </div>
         </div>
       </div>
@@ -8114,11 +7511,7 @@ function App(){
           <PeopleIcon size={22} color="currentColor"/>
           <span>{t('profile')}</span>
         </button>
-        <button className="hx-tab hx-dt-only hx-t-frei" onClick={()=>{setNavDir('fwd');setScreen('friends');}}>
-          <PeopleIcon size={22} color="currentColor"/>
-          <span>{t('friends')}</span>
-          {(pendingInvite||friendReqCount>0)&&<span className="hx-bdg hx-bdg-in">{friendReqCount>0?(friendReqCount>9?'9+':friendReqCount):''}</span>}
-        </button>
+        
         <button className="hx-tab hx-dt-only hx-t-post" onClick={()=>setShowInbox(true)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="M19 16v6"/><path d="M16 19h6"/></svg>
           <span>{t('hxPost')}</span>
@@ -8386,24 +7779,10 @@ function App(){
 
   if(screen==='weltliga'){
     return <WeltligaScreen account={account} t={t} lang={lang} darkMode={darkMode} goBack={goBack} wsRouter={wsLobbyTrampRef.current}
-      onLogin={()=>{setNavDir('fwd');setScreen('auth');}}
+      autoStart={wlAuto} onLogin={()=>{setNavDir('fwd');setScreen('auth');}}
       onClip={(m,l)=>{clipLandsRef.current=[l[0],l[1]];initGame(m,undefined,null,false,undefined,false,selectedMap);}}/>;
   }
 
-  // ── FRIENDS ─────────────────────────────────────────────
-  if(screen==='friends'){
-    if(!account){setNavDir('fwd');setScreen('auth');return null;}
-    return <FriendsScreen account={account} t={t} darkMode={darkMode} goBack={goBack}
-      onInvite={doInviteFriend} onSpectate={lid=>{setSpectateId(lid);setNavDir('fwd');setScreen('spectate');}}
-      friendLobbyState={friendLobbyState} onCancelInvite={doCancelFriendInvite}
-      pendingInvite={pendingInvite} onAcceptInvite={doAcceptInvite}
-      onDeclineInvite={()=>{clearInvite(account.key);setPendingInvite(null);}}
-      showPresence={adminCfg.features.showPresence} showInGame={adminCfg.features.showInGame}/>;
-  }
-  // ── SPECTATE ─────────────────────────────────────────────
-  if(screen==='spectate'){
-    return <SpectatorScreen lobbyId={spectateId} t={t} darkMode={darkMode} goBack={goBack} account={account}/>;
-  }
 
   // ── REPLAY HISTORY ───────────────────────────────────────
   if(screen==='replayHistory'){
@@ -8941,6 +8320,22 @@ function App(){
           borderRadius:12,background:'var(--card)',border:'1.5px solid var(--border)',
           WebkitOverflowScrolling:'touch',
           boxShadow:'inset 0 2px 6px rgba(0,0,0,0.04)'}}>
+          {/* Weltliga zuerst (wie in der App): wer gerade sucht, und ein Knopf, der direkt die Suche startet */}
+          <div style={{padding:'6px 6px 0'}}>
+            <div data-wl="lobbyzeile" onClick={()=>{setWlAuto(true);setNavDir('fwd');setScreen('weltliga');}}
+              style={{padding:'10px 12px',background:'var(--bg)',borderRadius:9,border:'1px solid var(--border-soft)',cursor:'pointer',display:'flex',alignItems:'center',gap:10}}>
+              <div style={{width:30,height:30,borderRadius:8,background:'linear-gradient(135deg,#16a34a,#22c55e)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,boxShadow:'0 2px 6px rgba(0,0,0,0.12)'}}>
+                <GlobeIcon size={16} color="#fff"/>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,fontWeight:700,color:'var(--text)',letterSpacing:0.5}}>{t('wl_titel')}</div>
+                <div style={{fontSize:10,color:'var(--subtle)',fontWeight:600,marginTop:1}}>
+                  {wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}
+                </div>
+              </div>
+              <div style={{padding:'5px 12px',background:'#16a34a',color:'white',borderRadius:14,fontSize:11,fontWeight:700,boxShadow:'0 2px 6px rgba(22,163,74,0.3)',flexShrink:0}}>{t('wl_suchenBtn')}</div>
+            </div>
+          </div>
           {lobbies1.length===0?(
             <div style={{padding:'34px 20px',textAlign:'center'}}>
               <div style={{marginBottom:8,opacity:0.4,display:'flex',justifyContent:'center'}}><MazeIcon size={30} color="var(--muted)"/></div>
@@ -9532,7 +8927,6 @@ function App(){
     const otherRematch=onlineRole==='A'?rematchB:rematchA;
     const otherDeclined=rematchDeclined&&rematchDeclined!==onlineRole;
     const isLoss=isOwnLoss(winner);
-    const canAddFriend=gameMode==='online'&&account&&oppAccountKey&&oppAccountKey!==account.key&&!addFriendSent;
     var xpProg=xpSystemOn&&xp!==null?xpProgress(xp):null;
     var xpGainedEnd=xpGainAnim?xpGainAnim.gained:0;
     var didLevelUp=xpGainAnim?xpGainAnim.lvBefore<xpGainAnim.lvAfter:false;
@@ -9842,21 +9236,6 @@ function App(){
                 iconBg="linear-gradient(135deg,#0ea5e9,#0284c7)"
                 title={t('viewProfile')||'Profil ansehen'} desc={t('viewProfileDesc')||'Stats des Gegners'}
                 onClick={openOppProfile}/>
-            )}
-            {canAddFriend&&(
-              <MenuItem icon={<PeopleIcon size={18} color="#fff"/>}
-                iconBg="linear-gradient(135deg,#8b5cf6,#6d28d9)"
-                title={t('addFriendTitle')} desc={t('addFriendDesc')}
-                onClick={async()=>{
-                  await sendFriendRequestByKey(account.key,oppAccountKey);
-                  setAddFriendSent(true);
-                }}/>
-            )}
-            {addFriendSent&&(
-              <div style={{padding:'10px 14px',borderRadius:12,background:'rgba(139,92,246,0.08)',
-                border:'1.5px solid rgba(139,92,246,0.2)',fontSize:13,fontWeight:700,color:'#8b5cf6',textAlign:'center'}}>
-                ✓ {t('friends_sent')}
-              </div>
             )}
             <MenuItem icon={<ReplayIcon size={18}/>} iconBg="linear-gradient(135deg,#64748b,#475569)"
                 title={t('replayBtn')} desc={t('replayDesc')||'Watch game move by move'}
@@ -11300,277 +10679,6 @@ function StatCard({label,value,color}){
       padding:'14px 12px',textAlign:'center',boxShadow:'var(--shadow-soft)'}}>
       <div style={{fontSize:24,fontWeight:900,color:color||'var(--text)',letterSpacing:-0.5,lineHeight:1}}>{value}</div>
       <div style={{fontSize:10,fontWeight:700,color:'var(--subtle)',letterSpacing:0.5,marginTop:5,textTransform:'uppercase'}}>{label}</div>
-    </div>
-  );
-}
-function FriendsScreen({account,t,darkMode,goBack,onInvite,onSpectate,friendLobbyState,onCancelInvite,pendingInvite,onAcceptInvite,onDeclineInvite,showPresence=true,showInGame=true}){
-  const[tab,setTab]=React.useState('list');
-  const[friends,setFriends]=React.useState([]);
-  const[requests,setRequests]=React.useState([]);
-  const[addInput,setAddInput]=React.useState('');
-  const[addMsg,setAddMsg]=React.useState({type:'',text:''});
-  const[addBusy,setAddBusy]=React.useState(false);
-  const[loading,setLoading]=React.useState(true);
-  const[searchResults,setSearchResults]=React.useState([]);
-  const[searching,setSearching]=React.useState(false);
-
-  // Prefix-Suche ab 2 Zeichen (wie Instagram) — debounced, max 8 Treffer, kein neuer
-  // Index noetig (orderByKey ist immer indiziert). Bei exaktem Vollnamen bleibt durch
-  // den Präfix-Bereich automatisch nur der eine Treffer übrig.
-  React.useEffect(()=>{
-    const q=normUser(addInput);
-    if(q.length<2||!window.db){setSearchResults([]);setSearching(false);return;}
-    let cancelled=false;
-    setSearching(true);
-    const h=setTimeout(async()=>{
-      try{
-        const snap=await window.db.ref('ww_usernames').orderByKey().startAt(q).endAt(q+String.fromCharCode(0xf8ff)).limitToFirst(8).once('value');
-        const v=snap.val()||{};
-        if(!cancelled){
-          // Werte sind JSON-Strings (per stoSet geschrieben) -> erst parsen, sonst 0 Treffer
-          setSearchResults(Object.keys(v).map(k=>{let r=v[k];if(typeof r==='string'){try{r=JSON.parse(r);}catch(e){r=null;}}return r;}).filter(r=>r&&r.uid&&r.uid!==account.key).map(r=>({key:r.uid,name:r.name||'?'})));
-          setSearching(false);
-        }
-      }catch(e){if(!cancelled){setSearchResults([]);setSearching(false);}}
-    },250);
-    return()=>{cancelled=true;clearTimeout(h);};
-  },[addInput,account.key]);
-
-  React.useEffect(()=>{
-    if(!account)return;
-    return freundeBeobachten(account.key,(f,r)=>{setFriends(f);setRequests(r);setLoading(false);});
-  },[account]);
-
-  const doAdd=async()=>{
-    if(addBusy||!addInput.trim())return;
-    setAddBusy(true);setAddMsg({type:'',text:''});
-    const res=await sendFriendRequest(account.key,addInput.trim());
-    setAddBusy(false);
-    if(res.err)setAddMsg({type:'err',text:t(res.err)||res.err});
-    else{setAddMsg({type:'ok',text:t('friends_sent')});setAddInput('');setSearchResults([]);}
-  };
-  const doAddByKey=async(key)=>{
-    if(addBusy)return;
-    setAddBusy(true);setAddMsg({type:'',text:''});
-    const res=await sendFriendRequestByKey(account.key,key);
-    setAddBusy(false);
-    if(res.err)setAddMsg({type:'err',text:t(res.err)||res.err});
-    else{setAddMsg({type:'ok',text:t('friends_sent')});setAddInput('');setSearchResults([]);}
-  };
-  const doAccept=async fromKey=>{
-    await acceptFriendRequest(account.key,fromKey);
-    setRequests(r=>r.filter(x=>x.key!==fromKey));
-  };
-  const doDecline=async fromKey=>{
-    await declineFriendRequest(account.key,fromKey);
-    setRequests(r=>r.filter(x=>x.key!==fromKey));
-  };
-  const[removeArmed,setRemoveArmed]=React.useState(null);
-  const doRemove=async friendKey=>{
-    if(removeArmed!==friendKey){setRemoveArmed(friendKey);setTimeout(()=>setRemoveArmed(null),2000);return;}
-    setRemoveArmed(null);
-    await removeFriend(account.key,friendKey);
-    setFriends(f=>f.filter(x=>x.key!==friendKey));
-  };
-
-  const dk=darkMode;
-  const card='var(--card)';
-  const border='var(--border)';
-  const text2='var(--text)';
-  const muted='var(--subtle)';
-
-  const Av=({prof,sz})=>{const s=sz||36;return(
-    <div style={{width:s,height:s,borderRadius:'50%',background:prof.color||'#8b5cf6',flexShrink:0,
-      display:'flex',alignItems:'center',justifyContent:'center',boxShadow:'0 2px 6px '+(prof.color||'#8b5cf6')+'44'}}>
-      <span style={{fontSize:Math.round(s*0.44),fontWeight:900,color:'#fff'}}>{((prof.name||'?').slice(0,1)).toUpperCase()}</span>
-    </div>);};
-
-  const tabBtn=(key,label)=>(
-    <button key={key} onClick={()=>setTab(key)} style={{flex:1,padding:'9px 4px',borderRadius:8,border:'none',cursor:'pointer',
-      fontWeight:700,fontSize:11,fontFamily:'system-ui,-apple-system,sans-serif',
-      background:tab===key?card:'transparent',color:tab===key?text2:muted,
-      boxShadow:tab===key?'0 1px 4px rgba(0,0,0,0.08)':'none'}}>{label}</button>
-  );
-
-  const rowStyle={display:'flex',alignItems:'center',gap:12,padding:'12px 14px',
-    background:card,borderRadius:13,border:'1.5px solid '+border,boxShadow:'0 1px 3px rgba(0,0,0,0.04)'};
-
-  return(
-    <div style={{display:'flex',flexDirection:'column',alignItems:'center',minHeight:'100vh',
-      padding:'0 16px 32px',paddingTop:'calc(env(safe-area-inset-top) + 20px)',
-      background:'transparent',position:'fixed',inset:0,zIndex:1,
-      overflowY:'auto',WebkitOverflowScrolling:'touch',touchAction:'pan-y',overscrollBehavior:'contain',
-      animation:'fadeSlideUp 0.40s cubic-bezier(0.22,1,0.36,1) both'}}>
-      <MenuBG dark={darkMode}/>
-      <button onClick={goBack} style={{position:'fixed',top:'calc(env(safe-area-inset-top) + 14px)',left:14,
-        background:card,border:'1.5px solid '+border,
-        cursor:'pointer',fontSize:13,gap:4,padding:'7px 12px 7px 8px',borderRadius:20,display:'flex',alignItems:'center',justifyContent:'center',
-        boxShadow:'0 2px 8px rgba(0,0,0,0.08)',zIndex:100,color:text2,fontWeight:700}}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>{t('tutBack')}</button>
-
-      <div style={{width:'100%',maxWidth:340,position:'relative',zIndex:1}}>
-        <div style={{textAlign:'center',marginBottom:18}}>
-          <div style={{fontSize:21,fontWeight:900,color:text2,letterSpacing:-0.5,display:'flex',alignItems:'center',justifyContent:'center',gap:8}}><PeopleIcon size={22} color={text2}/> {t('friends')}</div>
-        </div>
-
-        {pendingInvite&&(
-          <div style={{width:'100%',marginBottom:14,borderRadius:14,
-            background:card,border:'1.5px solid #8b5cf644',boxShadow:'0 4px 14px rgba(99,102,241,0.18)',overflow:'hidden'}}>
-            <div style={{background:'linear-gradient(90deg,#8b5cf6,#3b82f6)',height:3}}/>
-            <div style={{padding:'12px 14px'}}>
-              <div style={{fontSize:13,fontWeight:800,color:text2,marginBottom:4,display:'flex',alignItems:'center',gap:6}}>
-                <GamepadIcon size={15} color={text2}/> <b>{pendingInvite.fromName}</b> {t('friends_incomingInvite')}
-              </div>
-              <div style={{display:'flex',gap:8,marginTop:8}}>
-                <button onClick={onAcceptInvite} style={{flex:1,padding:'9px',borderRadius:9,
-                  background:'linear-gradient(#3f7df2,#1d47a6)',color:'#fff',border:'none',
-                  cursor:'pointer',fontWeight:800,fontSize:13,fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                  {t('friends_join')}
-                </button>
-                <button onClick={onDeclineInvite} style={{flex:1,padding:'9px',borderRadius:9,
-                  background:'transparent',border:'1.5px solid '+border,color:muted,
-                  cursor:'pointer',fontWeight:700,fontSize:13,fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                  {t('friends_decline')}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-        {friendLobbyState&&(
-          <div style={{background:card,borderRadius:16,border:'1.5px solid #8b5cf644',padding:'16px',marginBottom:14,textAlign:'center'}}>
-            <div style={{fontSize:11,color:muted,fontWeight:700,marginBottom:4}}>{t('friends_waitingFor').toUpperCase()}</div>
-            <div style={{fontSize:16,fontWeight:800,color:text2,marginBottom:8}}>{friendLobbyState.friendName}</div>
-            <div style={{fontSize:28,fontWeight:900,letterSpacing:6,color:'#8b5cf6',marginBottom:10}}>{friendLobbyState.code}</div>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:6,marginBottom:12}}>
-              <div style={{width:8,height:8,borderRadius:'50%',background:'#22c55e',animation:'pulse 1.4s ease-in-out infinite'}}/>
-              <span style={{fontSize:12,color:'#22c55e',fontWeight:700}}>{t('friends_waiting')}</span>
-            </div>
-            <button onClick={onCancelInvite} style={{padding:'9px 22px',borderRadius:9,background:'transparent',
-              border:'1.5px solid '+border,color:'#ef4444',cursor:'pointer',fontWeight:700,fontSize:13,
-              fontFamily:'system-ui,-apple-system,sans-serif'}}>{t('cancel')}</button>
-          </div>
-        )}
-
-        <div style={{display:'flex',background:dk?'rgba(15,23,42,0.8)':'#f1f5f9',borderRadius:10,padding:4,marginBottom:14,gap:2}}>
-          {tabBtn('list',<span style={{display:'inline-flex',alignItems:'center',gap:4}}><PeopleIcon size={12} color={tab==='list'?text2:muted}/>{t('friends_list')+(friends.length?' ('+friends.length+')':'')}</span>)}
-          {tabBtn('requests',<span style={{display:'inline-flex',alignItems:'center',gap:4}}>{requests.length>0&&<span style={{minWidth:14,height:14,borderRadius:7,background:'#ef4444',color:'#fff',fontSize:9,fontWeight:900,display:'inline-flex',alignItems:'center',justifyContent:'center',padding:'0 3px'}}>{requests.length}</span>}<EnvelopeIcon size={12} color={tab==='requests'?text2:muted}/>{t('friends_requests')}</span>)}
-          {tabBtn('add',<span style={{display:'inline-flex',alignItems:'center',gap:4}}><PlusIcon size={12} color={tab==='add'?text2:muted}/>{t('friends_add')}</span>)}
-        </div>
-
-        {loading&&tab==='list'
-          ?<div style={{textAlign:'center',color:muted,padding:28,fontSize:13}}>…</div>
-          :(
-            <div>
-              {tab==='list'&&(friends.length===0
-                ?<div style={{textAlign:'center',padding:'28px 16px',color:muted,fontSize:13,fontWeight:600}}>{t('friends_empty')}</div>
-                :<div style={{display:'flex',flexDirection:'column',gap:8}}>
-                  {friends.map(f=>(
-                    <div key={f.key} style={rowStyle}>
-                      <div style={{position:'relative'}}>
-                        <Av prof={f}/>
-                        <div style={{position:'absolute',bottom:0,right:0,width:10,height:10,borderRadius:'50%',
-                          background:f.status==='online'?'#22c55e':'#475569',border:'2px solid '+card}}/>
-                      </div>
-                      <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontSize:14,fontWeight:800,color:text2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}</div>
-                        <div style={{fontSize:11,fontWeight:600,color:f.status==='online'?'#22c55e':f.status==='in_game'?'#f59e0b':muted,display:'flex',alignItems:'center',gap:4}}>
-                          {!showPresence?t('friends_offline'):f.status==='online'?t('friends_online'):f.status==='in_game'&&showInGame?(<span style={{display:'inline-flex',alignItems:'center',gap:3}}><GamepadIcon size={11} color="#f59e0b"/>{t('friends_inGame')}</span>):f.status==='in_game'?t('friends_online'):t('friends_offline')}
-                        </div>
-                      </div>
-                      {f.status==='online'&&!friendLobbyState&&(
-                        <button onClick={()=>onInvite(f.key,f.name)} style={{padding:'7px 11px',borderRadius:8,
-                          background:'linear-gradient(#3f7df2,#1d47a6)',color:'#fff',border:'none',
-                          cursor:'pointer',fontSize:12,fontWeight:700,fontFamily:'system-ui,-apple-system,sans-serif',whiteSpace:'nowrap'}}>
-                          {t('friends_invite')}
-                        </button>
-                      )}
-                      {f.status==='in_game'&&f.lobbyId&&(
-                        <button onClick={()=>onSpectate(f.lobbyId)} style={{padding:'7px 11px',borderRadius:8,
-                          background:'linear-gradient(135deg,#f59e0b,#ef4444)',color:'#fff',border:'none',
-                          cursor:'pointer',fontSize:12,fontWeight:700,fontFamily:'system-ui,-apple-system,sans-serif',whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:5}}>
-                          <EyeIcon size={12} color="#fff"/> {t('friends_watch')}
-                        </button>
-                      )}
-                      <button onClick={()=>doRemove(f.key)} style={{width:28,height:28,borderRadius:'50%',
-                        background:removeArmed===f.key?'#ef4444':'transparent',
-                        border:'1.5px solid '+(removeArmed===f.key?'#ef4444':border),
-                        color:removeArmed===f.key?'#fff':muted,cursor:'pointer',
-                        fontSize:removeArmed===f.key?9:15,fontWeight:800,
-                        display:'flex',alignItems:'center',justifyContent:'center',
-                        fontFamily:'system-ui,-apple-system,sans-serif',flexShrink:0,padding:0,
-                        transition:'all 0.15s'}}>
-                        {removeArmed===f.key?'OK':'×'}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {tab==='requests'&&(requests.length===0
-                ?<div style={{textAlign:'center',padding:'28px 16px',color:muted,fontSize:13,fontWeight:600}}>{t('friends_noRequests')}</div>
-                :<div style={{display:'flex',flexDirection:'column',gap:8}}>
-                  {requests.map(r=>(
-                    <div key={r.key} style={rowStyle}>
-                      <Av prof={r}/>
-                      <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontSize:14,fontWeight:800,color:text2}}>{r.name}</div>
-                        <div style={{fontSize:11,color:muted,fontWeight:600}}>{t('friends_wantsToAdd')}</div>
-                      </div>
-                      <div style={{display:'flex',gap:6}}>
-                        <button onClick={()=>doAccept(r.key)} style={{padding:'8px 13px',borderRadius:8,background:'#16a34a',
-                          color:'#fff',border:'none',cursor:'pointer',fontSize:13,fontWeight:800,
-                          fontFamily:'system-ui,-apple-system,sans-serif'}}>✓</button>
-                        <button onClick={()=>doDecline(r.key)} style={{padding:'8px 13px',borderRadius:8,
-                          background:'transparent',border:'1.5px solid '+border,color:'#ef4444',cursor:'pointer',
-                          fontSize:13,fontWeight:800,fontFamily:'system-ui,-apple-system,sans-serif'}}>✗</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {tab==='add'&&(
-                <div>
-                  <div style={{fontSize:12,color:muted,fontWeight:600,marginBottom:12,lineHeight:1.5}}>{t('friends_addHint')}</div>
-                  <div style={{display:'flex',gap:8}}>
-                    <input value={addInput} onChange={e=>setAddInput(e.target.value)}
-                      placeholder={t('username')} maxLength={16} autoCapitalize="off" autoCorrect="off"
-                      onKeyDown={e=>{if(e.key==='Enter')doAdd();}}
-                      style={{flex:1,padding:'12px 14px',borderRadius:10,border:'1.5px solid '+border,
-                        fontSize:15,background:card,color:text2,outline:'none',
-                        fontFamily:'system-ui,-apple-system,sans-serif'}}/>
-                    <button onClick={doAdd} disabled={addBusy} style={{padding:'12px 16px',borderRadius:10,
-                      background:'linear-gradient(#3f7df2,#1d47a6)',color:'#fff',border:'none',
-                      cursor:addBusy?'default':'pointer',fontWeight:800,fontSize:15,
-                      fontFamily:'system-ui,-apple-system,sans-serif'}}>{addBusy?'…':'+'}</button>
-                  </div>
-                  {normUser(addInput).length>=2&&(
-                    <div style={{marginTop:10,display:'flex',flexDirection:'column',gap:6}}>
-                      {searching?(
-                        <div style={{fontSize:12,color:muted,padding:'8px 0',textAlign:'center'}}>…</div>
-                      ):searchResults.length===0?(
-                        <div style={{fontSize:12,color:muted,padding:'8px 0',textAlign:'center'}}>{t('friends_notFound')}</div>
-                      ):searchResults.map(r=>(
-                        <div key={r.key} onClick={()=>!addBusy&&doAddByKey(r.key)} style={{display:'flex',alignItems:'center',gap:10,
-                          padding:'8px 10px',borderRadius:9,border:'1.5px solid '+border,background:card,
-                          cursor:addBusy?'default':'pointer'}}>
-                          <Av prof={{name:r.name}} sz={30}/>
-                          <div style={{flex:1,fontSize:13,fontWeight:700,color:text2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{r.name}</div>
-                          <PlusIcon size={14} color={muted}/>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {addMsg.text&&(
-                    <div style={{marginTop:10,padding:'10px 14px',borderRadius:9,fontSize:13,fontWeight:600,textAlign:'center',
-                      background:addMsg.type==='ok'?'rgba(22,163,74,0.1)':'rgba(239,68,68,0.1)',
-                      color:addMsg.type==='ok'?'#16a34a':'#ef4444'}}>{addMsg.text}</div>
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        }
-      </div>
     </div>
   );
 }
