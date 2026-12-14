@@ -82,7 +82,7 @@
   :root{
     --hx-f:'Baloo 2',system-ui,-apple-system,sans-serif;--hx-fd:'Luckiest Guy','Baloo 2',system-ui,sans-serif;
     --hx-ink:#13254a;--hx-ink2:#5a6a8f;--hx-plate1:#fffaf0;--hx-plate2:#f6e8cb;--hx-line:#1d4699;--hx-kontur:#13254a;
-    --hx-sky1:#5b97ff;--hx-sky2:#3f7df2;--hx-sky3:#2f66d8;--hx-grid:rgba(255,255,255,0.09);--hx-sh:rgba(9,24,64,0.5);
+    --hx-sky1:#5b97ff;--hx-sky2:#3f7df2;--hx-sky3:#2f66d8;--hx-grid:transparent;--hx-sh:rgba(9,24,64,0.5);
     --hx-rnd1:#fffaf0;--hx-rnd2:#f1dfb8;--hx-rndl:#b58a45;--hx-rnde:#8a6427;
     --hx-nav1:#1d47a6;--hx-nav2:#163784;--hx-navl:#0f2a6a;--hx-navt:#a7bcf0;
     --hx-bf:#24509f;--hx-bfe:#173a80;--hx-ca:#fdeecb;--hx-cb:#e9c88d;--hx-soft:rgba(29,70,153,0.09);
@@ -90,7 +90,7 @@
   }
   body.dark,html.dark{
     --hx-ink:#f6ecd6;--hx-ink2:#a9b7dc;--hx-plate1:#24407f;--hx-plate2:#1a2f66;--hx-line:#081230;--hx-kontur:#081230;
-    --hx-sky1:#1d3476;--hx-sky2:#122250;--hx-sky3:#0a1535;--hx-grid:rgba(255,255,255,0.045);--hx-sh:rgba(0,0,0,0.6);
+    --hx-sky1:#1d3476;--hx-sky2:#122250;--hx-sky3:#0a1535;--hx-grid:transparent;--hx-sh:rgba(0,0,0,0.6);
     --hx-rnd1:#2c4a96;--hx-rnd2:#1c3170;--hx-rndl:#081230;--hx-rnde:#081230;
     --hx-nav1:#142a66;--hx-nav2:#0d1d4a;--hx-navl:#081230;--hx-navt:#8ea2d6;
     --hx-bf:#0c1a3c;--hx-bfe:#060e24;--hx-ca:#ecd9ae;--hx-cb:#cdab72;--hx-soft:rgba(255,255,255,0.08);
@@ -927,6 +927,61 @@
     box-shadow:0 3px 0 var(--hx-bfe);transition:transform 0.14s,box-shadow 0.2s,opacity 0.2s;}
   .ww-wtool.armed{touch-action:none;}
   .ww-wtool.armed:active{transform:scale(0.94);}
+  /* ===== Web edel: Spielbildschirm "1 Glas" (Tunay 2026-12-14). Nie scrollen: das Brett misst den freien Platz (useBrettPlatz). ===== */
+  .ww-game{overflow:hidden!important;height:100vh;} /* height nur fuer alte Browser ohne dvh */
+  .ww-game>*{flex-shrink:0;}
+  .ww-game>.ww-slot{flex:1 1 0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center;}
+  .ww-slot>*{flex-shrink:0;}
+  .ww-game .ww-unten{position:relative;order:8;width:min(var(--ww-breite),100%);z-index:200;display:flex;justify-content:center;margin-top:6px;}
+  .ww-unten .ww-wallctl{width:100%;box-sizing:border-box;padding:6px 11px 12px;}
+  .ww-unten .tools{gap:14px;}
+  .ww-game .ww-wtool{flex:0 1 128px;height:60px;border-radius:18px;}
+  .ww-duell .ww-players{display:contents;}
+  .ww-duell .ww-vs{display:none;}
+  .ww-duell .ww-pcard{flex:none;width:min(var(--ww-breite),100%);margin-bottom:6px;box-sizing:border-box;}
+  .ww-duell .ww-pcard.ich{order:9;width:min(330px,100%);height:44px;margin:8px 0 0;border-radius:999px;gap:9px;padding:3px 14px 3px 6px;}
+  .ww-pcard.ich .ww-figslot{width:32px;height:32px;}
+  .ww-pcard.ich .ww-stone{width:26px!important;height:26px!important;}
+  .ww-pcard.ich .ww-pinfo{display:flex;align-items:center;gap:12px;}
+  .ww-pcard.ich .ww-pwalls{margin:0;}
+  /* eigenes Land steht schon als Flagge links: sonst bleibt neben der Uhr kein Platz fuer den Namen */
+  .ww-pcard.ich [data-wl-landname]{display:none;}
+  .ww-pcard.ich .ww-pname{min-width:0;}
+  .ww-pcard.ich .ww-ptimetop{order:3;margin-left:auto;}
+  .ww-pcard.ich .ww-ptcap{display:none;}
+  .ww-game .ww-pcard{border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -10px 18px rgba(0,0,0,.14),0 2px 0 var(--hx-line),0 16px 26px -14px rgba(0,0,0,.85);transform:none;}
+  .ww-game .ww-pcard.live{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.14),0 0 0 1.5px #f1d491,0 0 18px -2px rgba(241,212,145,.45),0 16px 26px -14px rgba(0,0,0,.85);}
+  .ww-game .ww-sheen2{display:none;}
+  .ww-khich>div{flex-direction:row!important;justify-content:space-between;align-items:center;display:flex;height:44px;box-sizing:border-box;border-radius:999px!important;padding:0 18px!important;}
+  .ww-khich>div>*{margin:0!important;}
+  .ww-zwei .ww-pcard{gap:6px;padding:6px 7px;min-width:0;}
+  .ww-zwei .ww-figslot{width:28px;height:28px;}
+  .ww-zwei .ww-stone{width:26px!important;height:26px!important;}
+  .ww-zwei .ww-pinfo{min-width:0;}
+  @media (max-height:700px){.ww-khich>div{height:36px;}}
+  /* kurze Bildschirme (Handy mit Browser-Leisten): Karten und Leiste flacher, damit das Brett Platz behaelt */
+  @media (max-height:700px){
+    .ww-duell .ww-pcard{margin-bottom:3px;padding-top:3px;padding-bottom:3px;}
+    .ww-duell .ww-pcard .ww-figslot{width:32px;height:32px;}
+    .ww-duell .ww-pcard .ww-stone{width:28px!important;height:28px!important;}
+    .ww-duell .ww-pcard .ww-ptimetop{margin:0;}
+    .ww-duell .ww-pcard.ich{height:36px;margin-top:4px;}
+    .ww-unten .wl{display:none;}
+    .ww-unten .ww-wallctl{padding:5px 11px 8px;}
+    .ww-game .ww-wtool{height:48px;border-radius:15px;}
+    .ww-game .ww-unten{margin-top:2px;}
+  }
+  /* Querformat am Handy: alles links in einer Spalte, das Brett rechts in voller Hoehe */
+  @media (orientation:landscape) and (max-height:520px){
+    .ww-game{position:relative;align-items:flex-start!important;justify-content:center;padding-left:calc(8px + env(safe-area-inset-left))!important;}
+    .ww-game>*{--ww-breite:min(38vw,300px);}
+    .ww-game>.ww-slot{position:absolute;top:4px;bottom:4px;right:env(safe-area-inset-right);left:calc(min(38vw,300px) + 16px + env(safe-area-inset-left));}
+    .ww-game>.ww-unten{width:var(--ww-breite);}
+  }
+  .ww-slot>.ww-frame{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -2px 8px rgba(0,0,0,.35),0 3px 0 var(--hx-bfe),0 26px 40px -16px rgba(0,0,0,.85)!important;}
+  .ww-frame>[data-e2e$="board"]{box-shadow:inset 0 0 0 4px var(--hx-bf),inset 0 0 0 5px rgba(255,255,255,.32),inset 0 6px 16px rgba(60,38,6,.28),inset 0 -14px 30px rgba(120,80,20,.18),0 3px 0 var(--hx-bfe)!important;}
+  .ww-game .ww-wallctl{border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 var(--hx-line),0 18px 30px -16px rgba(0,0,0,.85);}
+  .ww-game .ww-wtool{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(120,80,20,.25),0 5px 10px rgba(0,0,0,.45);}
   @keyframes ww-goalpulse{0%,100%{opacity:0.3;}50%{opacity:0.7;}}
 </style>
 </head>
@@ -1440,9 +1495,37 @@ try{ window.addEventListener('offline',function(){ WSNET._offline(); }); window.
 // nie erneut). e.persisted===true erkennt genau diesen Fall -> echten Reload erzwingen.
 try{ window.addEventListener('pageshow',function(e){ if(e.persisted){ try{ WSNET._dbg('bfcache-restore -> reload'); }catch(e2){} location.reload(); } }); }catch(e){}
 
+// Web edel: das Brett fuellt genau den freien Platz (.ww-slot), nie scrollen. 28/34 = Rahmen und Schattenkante.
+function useBrettPlatz(){
+  const[el,setEl]=React.useState(null);
+  const[platz,setPlatz]=React.useState(null);
+  React.useLayoutEffect(()=>{
+    if(!el)return;
+    const mess=()=>{const w=el.clientWidth,h=el.clientHeight;setPlatz(p=>p&&p.w===w&&p.h===h?p:{w:w,h:h});};
+    mess();
+    const ro=new ResizeObserver(mess);ro.observe(el);
+    return()=>ro.disconnect();
+  },[el]);
+  return[setEl,platz];
+}
+function passFeld(platz,spalten,zeilen){return Math.max(14,Math.min(72,Math.floor(Math.min((platz.w-28)/spalten,(platz.h-34)/zeilen))));}
+
+const kopfKnopf={height:40,padding:'0 14px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,
+  background:'linear-gradient(var(--hx-plate1),var(--hx-plate2))',color:'var(--hx-ink)',border:'3px solid var(--hx-line)',borderRadius:14,
+  boxShadow:'0 3px 0 var(--hx-line)',fontFamily:'var(--hx-f)',fontWeight:800,fontSize:12};
+function SpielKopf({titel,children}){
+  return <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,width:'min(var(--ww-breite),100%)',marginBottom:8,position:'relative',zIndex:1}}>
+    <div style={{display:'flex',alignItems:'center',gap:9,minWidth:0}}>
+      <div style={{width:30,height:30,borderRadius:9,flexShrink:0,background:'linear-gradient(#3f7df2,#1d47a6)',display:'flex',alignItems:'center',justifyContent:'center'}}><BrickWallIcon size={17} light/></div>
+      <div className="hx-on" style={{fontSize:16,letterSpacing:-0.2}}>{titel}</div>
+    </div>
+    {children}
+  </div>;
+}
+
 // ── 2v2 (Beta) ─────────────────────────────────────────────
 const COLS2=9,ROWS2=9,BARR2=10,MIN_PATHS_2V2=2;
-const CELL2=pcFeld(ROWS2,Math.max(28,Math.min(40,Math.floor((window.innerWidth-42)/COLS2))),72);
+let CELL2=pcFeld(ROWS2,Math.max(28,Math.min(40,Math.floor((window.innerWidth-42)/COLS2))),72);
 let WW2=Math.max(8,Math.round(CELL2*0.15)); // Mauer-Dicke des 2v2- und King-of-the-Hill-Bretts
 // Team A=Rot startet UNTEN (Reihe 8, Spalten 3/5) -> Ziel Reihe 0.
 // Team B=Blau startet OBEN (Reihe 0, Spalten 3/5) -> Ziel Reihe 8. Wie 1v1-Race zu zweit.
@@ -4193,8 +4276,6 @@ function App(){
   const[selectedMap,setSelectedMap]=useState('duel');
   const[duelSize,setDuelSize]=useState(()=>{try{return localStorage.getItem('ww_duelsize')||'standard';}catch{return 'standard';}});
   useEffect(()=>{try{localStorage.setItem('ww_duelsize',duelSize);}catch{}},[duelSize]);
-  const[wallBarPos,setWallBarPos]=useState(()=>{try{return localStorage.getItem('ww_wallbarpos')||'bottom';}catch{return 'bottom';}});
-  useEffect(()=>{try{localStorage.setItem('ww_wallbarpos',wallBarPos);}catch{}},[wallBarPos]);
   useEffect(()=>{
     document.body.classList.toggle('dark',darkMode);
     document.documentElement.classList.toggle('dark',darkMode);
@@ -4463,6 +4544,7 @@ function App(){
   const hammerTargetRef=useRef(null);
   const savedScroll=useRef(0);
   const gameContainerRef=useRef(null);
+  const[brettRef,brettPlatz]=useBrettPlatz();
   const lastOnlineTs=useRef(0);
   const xpBeforeMatchRef=useRef(null);
   const pendingXpUpdateRef=useRef(null);
@@ -6168,49 +6250,10 @@ function App(){
     return function(){abgebrochen=true;};
   },[privateCode]);
 
-  // ── Game-Chat Listener (pro Lobby) ──
-  useEffect(()=>{
-    if(gameMode!=='online'||!lobbyId)return;
-    if(screen!=='game'&&screen!=='end')return;
-    if(wsSpiel())return; // WS-Spiel: Chat ueber WebSocket, kein Firebase-Listener
-    const ref=window.db.ref('barricade_chat_'+lobbyId);
-    const cb=ref.on('value',snap=>{
-      const v=snap.val();
-      dlTrack('barricade_chat_'+lobbyId,v);
-      let list=[];
-      if(v){try{list=JSON.parse(v)||[];}catch(e){list=[];}}
-      setChatMsgs(list);
-      setTimeout(()=>{
-        if(chatScrollRef.current){chatScrollRef.current.scrollTop=chatScrollRef.current.scrollHeight;}
-      },50);
-    });
-    return()=>ref.off('value',cb);
-  },[gameMode,lobbyId,screen]);
-
   // Chat leeren wenn man Lobby/Game wechselt
   useEffect(()=>{
     if(gameMode!=='online'||!lobbyId){setChatMsgs([]);setChatInput('');}
   },[gameMode,lobbyId]);
-
-  const sendChat=async()=>{
-    const msg=chatInput.trim();
-    if(!msg||!lobbyId||gameMode!=='online'||!account)return;
-    const text=msg.slice(0,140);
-    if(wsSpiel()){ WSNET._send({type:'chat',text:text}); setChatInput(''); return; } // WS-Spiel: Chat ueber WebSocket statt Firebase
-    const now=Date.now();
-    const key='barricade_chat_'+lobbyId;
-    setChatInput('');
-    try{
-      await window.db.ref(key).transaction(val=>{
-        let cur=[];
-        if(val){try{cur=JSON.parse(val)||[];}catch(e){cur=[];}}
-        // Spam-Schutz: max 1 Nachricht pro Sekunde
-        const myLast=cur.filter(m=>m.u===onlineRole).slice(-1)[0];
-        if(myLast&&now-myLast.ts<1000)return val; // Abort transaction
-        return JSON.stringify([...cur,{u:onlineRole,m:text,ts:now}].slice(-30));
-      });
-    }catch(e){console.error('chat send fail',e);}
-  };
 
   // ── Create lobby ──
   const createLobby=async(isPrivate)=>{
@@ -7150,23 +7193,6 @@ function App(){
                         border:`1.5px solid ${darkMode===o.k?'var(--text)':'var(--border)'}`,
                         fontFamily:'system-ui,-apple-system,sans-serif'}}>
                         <span style={{display:'flex'}}>{o.icon==='sun'?<SunIcon size={15}/>:<MoonIcon size={15}/>}</span>{o.label}
-                      </button>
-                    ))}
-                  </div>
-                  {/* Wand-Steuerung */}
-                  <div style={{fontSize:10,color:'var(--subtle)',fontWeight:700,letterSpacing:1,marginBottom:8}}>
-                    {t('wallCtrl').toUpperCase()}
-                  </div>
-                  <div style={{display:'flex',gap:6,marginBottom:18}}>
-                    {[{k:'bottom',label:t('wpBottom')},{k:'left',label:t('wpLeft')},{k:'right',label:t('wpRight')}].map(o=>(
-                      <button key={o.k} onClick={()=>setWallBarPos(o.k)} style={{
-                        flex:1,padding:'11px 8px',borderRadius:10,fontSize:13,fontWeight:600,
-                        cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',
-                        background:wallBarPos===o.k?'var(--text)':'var(--bg)',
-                        color:wallBarPos===o.k?'var(--bg)':'var(--text)',
-                        border:`1.5px solid ${wallBarPos===o.k?'var(--text)':'var(--border)'}`,
-                        fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                        {o.label}
                       </button>
                     ))}
                   </div>
@@ -8711,7 +8737,7 @@ function App(){
     const rKarten=rLands?wlKartenFarben(rLands):null; // Weltliga: Farben der Karten = Farben im Replay (Legende, Ziel-Zeilen)
     // Spielerfarbe im Replay: Weltliga = Kartenfarbe aus der Flagge (al = Deckkraft), sonst Rot/Blau (suffix = Hex-Deckkraft)
     // Weltliga (Tunay 2026-09-27): die Mauer hat die Kartenfarbe (= Flaggenfarbe) ihres Besitzers, kein Rand
-    const rWandFarbe=function(owner){return owner&&rKarten?wlWandFarbe(rKarten[owner==='A'?0:1]):owner?PC[owner]:(darkMode?'#e2e8f0':'#1e293b');};
+    const rWandFarbe=function(owner){return owner&&rKarten?wlWandFarbe(rKarten[owner==='A'?0:1]):owner?PC[owner]:'#13254a';};
     const rCol=(p,al,suffix)=>rKarten?wlTextFarbe(rKarten[p==='A'?0:1],al):(PC[p]+(suffix||''));
     const RC=rKarten?{A:wlHex(rKarten[0]),B:wlHex(rKarten[1])}:PC,RD=rKarten?{A:wlHex(rKarten[0],true),B:wlHex(rKarten[1],true)}:PD; // wie MC/MD im Spiel
     const isEnd=replayStep>=rMoves.length;
@@ -8771,7 +8797,7 @@ function App(){
         <div style={{position:'relative',width:COLS*CELL+26,margin:'0 auto',borderRadius:24,padding:13,
           background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
           <div className="ww-edge ww-edge-t" style={kantenStil((rKarten?RC:KANTE)[rBoardFlip?'B':'A'],darkMode)}/>
-          <div className="ww-edge ww-edge-b" style={kantenStil((rKarten?RC:KANTE)[rBoardFlip?'A':'B'],darkMode)}/>
+          {rMap==='duel'&&<div className="ww-edge ww-edge-b" style={kantenStil((rKarten?RC:KANTE)[rBoardFlip?'A':'B'],darkMode)}/>}
           <div className="ww-stud ww-stud-l"/>
           <div className="ww-stud ww-stud-r"/>
         <div style={{position:'relative',width:COLS*CELL,height:ROWS*CELL,...sGrid,
@@ -9354,8 +9380,10 @@ function App(){
     :gameTimeMode==='blitz-8'?'8'+t('secLabel')+' / '+t('perTurn')
     :gameTimeMode==='blitz-10'?'10'+t('secLabel')+' / '+t('perTurn')
     :'';
+  if(screen==='game'&&brettPlatz){CELL=passFeld(brettPlatz,COLS,ROWS);WW=Math.max(6,Math.round(CELL*0.15));}
+  const wwBreite=Math.max(COLS*CELL+26,344);
   return (
-    <div ref={gameContainerRef} style={{...sCont,paddingBottom:'calc(100px + env(safe-area-inset-bottom, 0px))'}}>
+    <div ref={gameContainerRef} className="ww-game ww-duell" style={{...sCont,'--ww-breite':wwBreite+'px'}}>
 
       {/* ── Match-Opening (Clash-Royale-Style) ── */}
       {matchIntro&&(
@@ -9516,7 +9544,7 @@ function App(){
       )}
 
       {/* Header */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',width:COLS*CELL+26,marginBottom:11}}>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',width:'min(var(--ww-breite),100%)',marginBottom:8}}>
         <div style={{display:'flex',alignItems:'center',gap:9}}>
           <div style={{width:30,height:30,borderRadius:9,
             background:'linear-gradient(#3f7df2,#1d47a6)',
@@ -9524,7 +9552,7 @@ function App(){
             boxShadow:'0 4px 12px rgba(99,102,241,0.5),inset 0 1px 0 rgba(255,255,255,0.4),inset 0 -3px 6px rgba(49,46,129,0.6)'}}>
             <BrickWallIcon size={17} light/>
           </div>
-          <div className="hx-on" style={{fontSize:16,letterSpacing:-0.2}}>{t('title')}</div>
+          <div className="hx-on" style={{fontSize:16,letterSpacing:-0.2}}>Hupsy Wall Race</div>
         </div>
         {!winner&&(
           <div style={{display:'flex',alignItems:'center',gap:6}}>
@@ -9594,10 +9622,11 @@ function App(){
 
       {/* Score cards */}
       {oppProfileModal&&<OppProfileModal data={oppProfileModal} onClose={()=>setOppProfileModal(null)} darkMode={darkMode} t={t}/>}
-      <div className="ww-players" style={{width:COLS*CELL+26,marginBottom:9}}>
+      <div className="ww-players">
         {(gameMode==='online'&&onlineRole==='B'?['B','A']:['A','B']).map((p,idx)=>{
           const active=turn===p&&!winner;
           const isOpp=(gameMode==='online'&&p!==onlineRole)||(gameMode==='pvc'&&p==='B');
+          const istIch=gameMode==='online'?p===onlineRole:(gameMode==='pvc'&&p==='A');
           const canTapProfile=isOpp&&oppAccountKey;
           const eyeCol=wlKarten?MC[p]:p==='A'?'#ef4444':'#3b82f6';
           const classic=gameTimeMode&&gameTimeMode.indexOf('classic-')===0;
@@ -9606,7 +9635,7 @@ function App(){
           return(
             <React.Fragment key={p}>
             <div onClick={canTapProfile?openOppProfile:undefined}
-              className={"ww-pcard p"+p+(active?" live":" dim")+(wlKarten&&wlKarten[p==='A'?0:1].t==='w'?" wlhell":"")}
+              className={"ww-pcard p"+p+(istIch?" ich":"")+(active?" live":" dim")+(wlKarten&&wlKarten[p==='A'?0:1].t==='w'?" wlhell":"")}
               style={{cursor:canTapProfile?'pointer':'default',...(wlKarten?wlKartenStil(wlKarten[p==='A'?0:1],active):null)}}>
               <div className="ww-sheen2"/>
               {spectatorCount>0&&gameMode==='online'&&(
@@ -9641,7 +9670,7 @@ function App(){
                   </div>
                 )}
                 <div className="ww-pname">{pflagge(p)}{pname(p)}{canTapProfile?<span style={{opacity:0.55,marginLeft:3,fontSize:11,fontWeight:900}}>{'\u2197'}</span>:null}</div>
-                {wlLands?(<div data-wl-landname={wlLands[p==='A'?0:1]} style={{fontSize:9,fontWeight:800,color:'var(--text)',opacity:0.55,letterSpacing:0.3,marginTop:1,lineHeight:1.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{wlLandName(wlLands[p==='A'?0:1],lang)}</div>)
+                {wlLands?(<div data-wl-landname={wlLands[p==='A'?0:1]} style={{fontSize:9,fontWeight:800,color:'inherit',opacity:0.8,letterSpacing:0.3,marginTop:1,lineHeight:1.2,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{wlLandName(wlLands[p==='A'?0:1],lang)}</div>)
                   :(isRanked&&_eloVal&&(<div style={{fontSize:9,fontWeight:800,color:'var(--text)',opacity:0.55,letterSpacing:0.3,marginTop:1,lineHeight:1}}>{_eloVal+' ELO'}</div>))}
                 <div className="ww-pwalls">
                   <svg width="12" height="12" viewBox="0 0 24 24" style={{opacity:0.85}}><g fill="currentColor"><rect x="2" y="5" width="9" height="5" rx="1"/><rect x="13" y="5" width="9" height="5" rx="1"/><rect x="7" y="12" width="10" height="5" rx="1"/></g></svg>
@@ -9663,8 +9692,8 @@ function App(){
       </div>
       {/* Zuschauer-Emotes — erscheinen AUSSERHALB des Bretts, kleiner, kein Ton */}
       {specEmotes.length>0&&(
-        <div style={{display:'flex',gap:6,marginBottom:4,flexWrap:'wrap',justifyContent:'center',
-          width:'100%',maxWidth:360,minHeight:30}}>
+        <div style={{position:'fixed',top:'calc(env(safe-area-inset-top) + 62px)',left:8,right:8,zIndex:60,pointerEvents:'none',
+          display:'flex',gap:6,flexWrap:'wrap',justifyContent:'center'}}>
           {specEmotes.map(e=>(
             <div key={e.id} style={{display:'inline-flex',alignItems:'center',gap:4,
               padding:'4px 9px',borderRadius:12,
@@ -9682,19 +9711,13 @@ function App(){
         <span style={{background:'rgba(239,68,68,0.92)',color:'white',padding:'7px 16px',borderRadius:16,fontSize:12,fontWeight:700}}>{flash}</span>
       </div>}
 
-      {/* Goal-Richtungsanzeige oben */}
-      <div className="ww-goalext t" style={{width:COLS*CELL+26,color:selectedMap==='duel'?(gameMode==='online'&&onlineRole==='B'?spFarbe('B'):spFarbe('A')):'#16a34a'}}>
-        <span className="ln"/>
-        <span className="ar">{'\u25b2'}</span>
-        <span className="ln"/>
-      </div>
-
       {/* Grid */}
-      <div key={gameNum} style={{position:'relative',width:COLS*CELL+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div ref={brettRef} className="ww-slot">
+      <div key={gameNum} className="ww-frame" style={{position:'relative',width:COLS*CELL+26,margin:'0 auto',borderRadius:24,padding:13,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)',
         animation:'game-enter 0.46s cubic-bezier(0.22,1,0.36,1) backwards'}}>
-      <div className="ww-edge ww-edge-t" style={kantenStil((wlKarten?MC:KANTE)[gameMode==='online'&&onlineRole==='B'&&selectedMap==='duel'?'B':'A'],darkMode)}/>
-      <div className="ww-edge ww-edge-b" style={kantenStil((wlKarten?MC:KANTE)[gameMode==='online'&&onlineRole==='B'&&selectedMap==='duel'?'A':'B'],darkMode)}/>
+      <div className="ww-edge ww-edge-t" style={kantenStil(selectedMap==='duel'?MC[gameMode==='online'&&onlineRole==='B'?'B':'A']:'#22c55e',darkMode)}/>
+      {selectedMap==='duel'&&<div className="ww-edge ww-edge-b" style={kantenStil(MC[gameMode==='online'&&onlineRole==='B'?'A':'B'],darkMode)}/>}
       <div className="ww-stud ww-stud-l"/>
       <div className="ww-stud ww-stud-r"/>
       {(()=>{
@@ -9790,12 +9813,7 @@ function App(){
       })()}
       </div>{/* /game-enter wrapper */}
 
-      {/* Goal-Richtungsanzeige unten */}
-      <div className="ww-goalext b" style={{width:COLS*CELL+26,color:selectedMap==='duel'?(gameMode==='online'&&onlineRole==='B'?spFarbe('A'):spFarbe('B')):'var(--subtle)',opacity:selectedMap==='duel'?1:0.4}}>
-        <span className="ln"/>
-        {selectedMap==='duel'&&<span className="ar">{'\u25bc'}</span>}
-        <span className="ln"/>
-      </div>
+      </div>{/* /ww-slot */}
 
       {!winner&&gameTimeMode&&((gameTimeMode.indexOf('classic-')===0&&!isRanked&&turnTimeLeft<=30)||gameTimeMode.indexOf('blitz-')===0)&&(
         <div style={{position:'fixed',top:'calc(env(safe-area-inset-top) + 14px)',right:64,zIndex:51,pointerEvents:'none'}}>
@@ -9872,23 +9890,13 @@ function App(){
         </div>
       )}
 
-      {/* Untere Steuerleiste: Chat + Wand-Steuerung (Drag bleibt) */}
-      {!winner&&screen==='game'&&(
-        <div className={"ww-bottombar pos-"+wallBarPos} style={{position:'fixed',zIndex:200,
-          left:'50%',transform:'translateX(-50%)',
-          width:'min('+(COLS*CELL+26)+'px, calc(100vw - 20px))',
-          bottom:'calc(30px + env(safe-area-inset-bottom, 0px))',pointerEvents:'none',
-          opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
-          <button onClick={()=>!emoteCooldown&&setEmotePicker(p=>!p)} disabled={emoteCooldown}
-            className="ww-iconbtn chat"
-            style={{pointerEvents:dragging?'none':'auto',opacity:emoteCooldown?0.5:1,
-              animation:emotePicker?'none':'bubble-pulse 2.5s ease-in-out infinite'}}>
-            <BubbleIcon size={24} color="#6366f1"/>
-          </button>
-          {!isOnlineWait&&<div className="ww-wallctl" style={{pointerEvents:'none'}}>
+      {/* Untere Steuerleiste: Wand-Steuerung (Drag bleibt). Bleibt auch unsichtbar stehen, damit das Brett nicht springt. */}
+      {screen==='game'&&(
+        <div className="ww-unten" style={{pointerEvents:'none',visibility:winner||isOnlineWait?'hidden':'visible',opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
+          <div className="ww-wallctl" style={{pointerEvents:'none'}}>
             <div className="wl">
               <svg width="12" height="12" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="4" width="9" height="6" rx="1"/><rect x="13" y="4" width="9" height="6" rx="1"/><rect x="7" y="12" width="10" height="6" rx="1"/></g></svg>
-              <span>{barrLeft[turn]} {t('wallsLeft')}</span><span className="wl-klick">{'\u00b7 '+t('wallClick')}</span>
+              <span>{barrLeft[turn]} {t('wallsLeft')}</span><span className="wl-klick">{'\u00b7 '+(hammerMode&&meRole===turn&&hammerHeld[meRole]?t('hammerHint'):t('wallClick'))}</span>
             </div>
             <div className="tools">
               {[['H'],['V']].map(([orient])=>(
@@ -9896,33 +9904,24 @@ function App(){
                   className={"ww-wtool"+(canDrag?" armed":"")}
                   onMouseDown={canDrag?e=>startDrag(e,orient):undefined}
                   onTouchStart={canDrag?e=>startDrag(e,orient):undefined}
-                  style={{pointerEvents:dragging?'none':'auto',width:orient==='H'?54:36,height:orient==='V'?40:34,
+                  style={{pointerEvents:dragging?'none':'auto',
                     cursor:canDrag?'grab':'not-allowed',opacity:canDrag?1:0.4,touchAction:canDrag?'none':'pan-y'}}>
-                  <div style={{width:orient==='H'?34:WW,height:orient==='V'?22:WW,
+                  <div style={{width:orient==='H'?58:12,height:orient==='V'?42:12,
                     background:canDrag?'#13254a':'#8c9bbd',
                     borderRadius:3,pointerEvents:'none',boxShadow:'inset 0 1px 0 rgba(255,255,255,0.4),0 2px 4px rgba(0,0,0,0.4)'}}/>
                 </div>
               ))}
+              {/* Hammer als dritter Knopf in der Leiste: schwebend lag er auf kleinen Handys ueber der eigenen Startreihe */}
+              {hammerMode&&meRole===turn&&hammerHeld[meRole]&&(
+                <div className="ww-wtool" data-e2e="hammer-slot" title={t('hammerHint')} aria-label={t('hammerHint')}
+                  onMouseDown={startHammerDrag} onTouchStart={startHammerDrag}
+                  style={{flex:'0 0 60px',pointerEvents:'auto',touchAction:'none',cursor:'grab',opacity:hammerDrag?0.4:1,
+                    background:darkMode?'#1e2944':'#fff',border:'1.5px solid #f59e0b',animation:hammerDrag?'none':'hammer-shine 1.8s ease-in-out infinite'}}>
+                  <HammerIcon size={32}/>
+                </div>
+              )}
             </div>
-          </div>}
-        </div>
-      )}
-
-      {/* Hammer-Slot unten rechts (wenn man einen Hammer hält) */}
-      {!winner&&!isOnlineWait&&hammerMode&&meRole===turn&&hammerHeld[meRole]&&(
-        <div onMouseDown={startHammerDrag} onTouchStart={startHammerDrag}
-          style={{position:'fixed',right:'calc(16px + env(safe-area-inset-right, 0px))',
-            bottom:'calc(78px + env(safe-area-inset-bottom, 0px))',zIndex:210,
-            width:60,height:60,borderRadius:16,touchAction:'none',cursor:'grab',
-            display:'flex',alignItems:'center',justifyContent:'center',
-            background:darkMode?'rgba(30,41,68,0.82)':'rgba(255,255,255,0.88)',
-            backdropFilter:'blur(12px)',WebkitBackdropFilter:'blur(12px)',
-            border:'1.5px solid #f59e0b',opacity:hammerDrag?0.4:1,
-            boxShadow:'0 4px 16px rgba(245,158,11,0.4)',
-            animation:hammerDrag?'none':'hammer-shine 1.8s ease-in-out infinite'}}>
-          <HammerIcon size={34}/>
-          <div style={{position:'absolute',bottom:-16,left:-10,right:-10,textAlign:'center',
-            fontSize:8,fontWeight:700,color:'var(--muted)',letterSpacing:0.2,whiteSpace:'nowrap'}}>{t('hammerHint')}</div>
+          </div>
         </div>
       )}
 
@@ -9932,9 +9931,10 @@ function App(){
         if(!em)return null;
         const myRole=gameMode==='online'?onlineRole:(gameMode==='pvc'?'A':null);
         const isMine=myRole?p===myRole:false;
+        const oben='calc(env(safe-area-inset-top) + 62px)';
         const posStyle=isMine
-          ?{left:14,bottom:74}
-          :myRole?{right:14,bottom:74}:{left:p==='A'?14:96,bottom:74};
+          ?{left:14,top:oben}
+          :myRole?{right:14,top:oben}:{left:p==='A'?14:96,top:oben};
         return(
           <div key={`emote-${p}-${em.id}`} style={{
             position:'fixed',...posStyle,
@@ -9945,146 +9945,6 @@ function App(){
         );
       })}
 
-      {/* Emote-Picker (Clash Royale Style 2x2 mit Charakter-Köpfen) */}
-      {emotePicker&&!winner&&(
-        <div onClick={()=>setEmotePicker(false)} style={{
-          position:'fixed',inset:0,zIndex:480}}>
-          <div onClick={e=>e.stopPropagation()} style={{
-            position:'fixed',bottom:74,
-            left:wallBarPos==='left'?'auto':'calc(14px + env(safe-area-inset-left, 0px))',
-            right:wallBarPos==='left'?'calc(14px + env(safe-area-inset-right, 0px))':'auto',
-            background:darkMode?'rgba(22,30,51,0.96)':'rgba(255,255,255,0.97)',
-            borderRadius:18,padding:10,
-            display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,
-            border:`1.5px solid ${darkMode?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.06)'}`,
-            boxShadow:'0 8px 28px rgba(0,0,0,0.25)',
-            animation:'picker-pop 0.22s cubic-bezier(0.34,1.56,0.64,1) both',
-            transformOrigin:'bottom left'}}>
-            {[
-              {k:'laugh'},
-              {k:'cry'},
-              {k:'angry'},
-              {k:'confused'}
-            ].map(e=>{
-              const myRole=gameMode==='online'?onlineRole:(gameMode==='pvc'?'A':turn);
-              const c=MC[myRole]||MC.A;
-              const d=MD[myRole]||MD.A;
-              return(
-                <button key={e.k} onClick={()=>triggerEmote(e.k)}
-                  disabled={emoteCooldown}
-                  style={{
-                    width:58,height:58,padding:0,
-                    background:darkMode?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.04)',
-                    border:'none',borderRadius:12,
-                    cursor:emoteCooldown?'not-allowed':'pointer',
-                    opacity:emoteCooldown?0.4:1,
-                    display:'flex',alignItems:'center',justifyContent:'center',
-                    transition:'transform 0.12s',
-                    fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                  <EmoteHead color={c} dark={d} type={e.k} size={48}/>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Online Game-Chat */}
-      {gameMode==='online'&&lobbyId&&(
-        <div style={{width:'100%',maxWidth:360,marginTop:24,marginBottom:80}}>
-          <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:8,paddingLeft:2,paddingRight:2}}>
-            <div style={{display:'flex',alignItems:'center',gap:6}}>
-              <BubbleIcon size={14} color="#8b5cf6"/>
-              <span style={{fontSize:10,color:'var(--subtle)',fontWeight:700,letterSpacing:1.5}}>{t('lobbyChat')}</span>
-            </div>
-            {chatMsgs.length>0&&(
-              <div style={{fontSize:10,fontWeight:700,color:'#8b5cf6',
-                background:'rgba(139,92,246,0.1)',padding:'2px 8px',borderRadius:10}}>
-                {chatMsgs.length}
-              </div>
-            )}
-          </div>
-
-          <div ref={chatScrollRef} style={{
-            width:'100%',height:160,overflowY:'auto',overflowX:'hidden',
-            touchAction:'pan-y',
-            borderRadius:12,background:'var(--card)',border:'1.5px solid var(--border)',
-            WebkitOverflowScrolling:'touch',
-            boxShadow:'inset 0 2px 6px rgba(0,0,0,0.04)',
-            boxSizing:'border-box',padding:8}}>
-            {chatMsgs.length===0?(
-              <div style={{padding:'22px 16px',textAlign:'center'}}>
-                <div style={{marginBottom:4,opacity:0.4,display:'flex',justifyContent:'center'}}><BubbleIcon size={24} color="var(--muted)"/></div>
-                <div style={{fontSize:11,fontWeight:700,color:'var(--muted)',marginBottom:3}}>{t('noChat')}</div>
-                <div style={{fontSize:10,color:'var(--subtle)',fontWeight:500}}>{t('chatHint')}</div>
-              </div>
-            ):(
-              <div style={{display:'flex',flexDirection:'column',gap:5}}>
-                {chatMsgs.map((m,i)=>{
-                  const mine=m.u===onlineRole;
-                  const col=(wlKarten?MC[m.u]:PC[m.u])||'#8b5cf6';
-                  return(
-                    <div key={i} style={{
-                      display:'flex',flexDirection:'column',
-                      alignItems:mine?'flex-end':'flex-start'}}>
-                      <div style={{fontSize:9,fontWeight:700,color:col,
-                        marginBottom:2,paddingLeft:mine?0:4,paddingRight:mine?4:0,letterSpacing:0.5}}>
-                        {mine?t('you'):pname(m.u)}
-                      </div>
-                      <div style={{display:'flex',alignItems:'flex-end',gap:4,maxWidth:'88%'}}>
-                        <div style={{
-                          padding:'7px 11px',borderRadius:13,
-                          background:mine?col:'var(--bg)',
-                          color:mine?'white':'var(--text)',
-                          border:mine?'none':'1px solid var(--border-soft)',
-                          fontSize:12,fontWeight:500,lineHeight:1.35,
-                          wordBreak:'break-word',whiteSpace:'pre-wrap',
-                          borderBottomRightRadius:mine?4:13,
-                          borderBottomLeftRadius:mine?13:4}}>
-                          {m.m}
-                        </div>
-                        {!mine&&m.ts?(
-                          <button onClick={()=>openChatReport(m.ts)} title={t('reportChatBtn')} aria-label={t('reportChatBtn')}
-                            style={{background:'none',border:'none',cursor:'pointer',padding:'0 2px 3px',
-                              fontSize:12,lineHeight:1,color:'var(--subtle)',opacity:0.65,flexShrink:0}}>
-                            {'⚑'}
-                          </button>
-                        ):null}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {account?(
-          <div style={{display:'flex',gap:6,marginTop:8}}>
-            <input value={chatInput} onChange={e=>setChatInput(e.target.value)}
-              onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();sendChat();}}}
-              placeholder={t('chatPlaceholder')} maxLength={140}
-              style={{flex:1,padding:'10px 12px',borderRadius:10,border:'1.5px solid var(--border)',
-                fontSize:13,outline:'none',
-                fontFamily:'system-ui,-apple-system,sans-serif',background:'var(--card)',color:'var(--text)',
-                boxSizing:'border-box',minWidth:0}}/>
-            <button onClick={sendChat} disabled={!chatInput.trim()}
-              style={{padding:'10px 16px',background:chatInput.trim()?'#8b5cf6':'var(--border)',
-                color:'white',border:'none',borderRadius:10,fontWeight:700,
-                cursor:chatInput.trim()?'pointer':'not-allowed',fontSize:13,
-                boxShadow:chatInput.trim()?'0 2px 8px rgba(139,92,246,0.3)':'none',
-                fontFamily:'system-ui,-apple-system,sans-serif',
-                transition:'all 0.15s',display:'flex',alignItems:'center',justifyContent:'center'}}>
-              <SendIcon size={16} color="#fff"/>
-            </button>
-          </div>
-          ):(
-          <div style={{marginTop:8,padding:'10px 12px',borderRadius:10,border:'1.5px solid var(--border)',
-            background:'var(--card)',color:'var(--subtle)',fontSize:13,fontWeight:600,textAlign:'center'}}>
-            {t('chatLoginRequired')}
-          </div>
-          )}
-        </div>
-      )}
       {repChatOverlayUi}
 
     </div>
@@ -11076,6 +10936,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
   }
   const uid=myUidRef.current;
   const gridRef=React.useRef(null);
+  const[brettRef,brettPlatz]=useBrettPlatz();
   const snapPosRef=React.useRef(null);
   const srTimerRef=React.useRef(null); // session_replaced-Takeover-Timer
   const tv2MountedRef=React.useRef(true); // Unmount-Guard (St.current friert beim Unmount ein -> taugt nicht als Guard)
@@ -12091,14 +11952,17 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
 
   // ── GAME ──
   const activeTm=isOnline?(myTurnNow?myTeam:TEAM_2V2(turn)):team;
+  if(brettPlatz){CELL2=passFeld(brettPlatz,COLS2,ROWS2);WW2=Math.max(6,Math.round(CELL2*0.15));}
   return(
-    <div style={{...sCont,background:'transparent',position:'relative',zIndex:1,paddingBottom:'calc(104px + env(safe-area-inset-bottom, 0px))'}}>
+    <div className="ww-game ww-zwei" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(COLS2*CELL2+26,344)+'px'}}>
       <MenuBG dark={darkMode}/>
       {connBanner}
-      <button data-e2e="tv2-zurueck" onClick={()=>{if(!isOnline){setSub('config');return;}if(useWS&&!winner&&!removedMeReason&&Date.now()-leaveArmedRef.current>3000){leaveArmedRef.current=Date.now();setFlash(t('khLeaveQ'));setTimeout(function(){setFlash('');},3000);return;}leaveLobby();}} style={backChevron}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>{t('tutBack')}</button>
+      <SpielKopf titel="Hupsy Wall Race">
+        <button data-e2e="tv2-zurueck" onClick={()=>{if(!isOnline){setSub('config');return;}if(useWS&&!winner&&!removedMeReason&&Date.now()-leaveArmedRef.current>3000){leaveArmedRef.current=Date.now();setFlash(t('khLeaveQ'));setTimeout(function(){setFlash('');},3000);return;}leaveLobby();}} style={kopfKnopf}>{isOnline&&!winner?t('giveUp'):<React.Fragment><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>{t('tutBack')}</React.Fragment>}</button>
+      </SpielKopf>
 
       {/* Team-Status */}
-      <div className="ww-players" style={{width:Math.min(COLS2*CELL2+26,window.innerWidth-16),maxWidth:'96vw',marginBottom:8,marginTop:6,position:'relative',zIndex:1}}>
+      <div className="ww-players" style={{width:'min(var(--ww-breite),100%)',marginBottom:8,position:'relative',zIndex:1}}>
         {['A','B'].map((tm,idx)=>{
           const active=TEAM_2V2(turn)===tm&&!winner;
           const col=tm==='A'?'#ef4444':'#3b82f6';
@@ -12162,14 +12026,8 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
         </div>
       )}
 
-      <div className="ww-goalext t" style={{width:Math.min(COLS2*CELL2+26,window.innerWidth-16),maxWidth:'96vw',color:boardFlip?'#3b82f6':'#ef4444',marginBottom:2}}>
-        <span className="ln"/>
-        <span className="ar">{'\u25b2'}</span>
-        <span className="nm2">{t('tv2Goal')}</span>
-        <span className="ln"/>
-      </div>
-
-      <div style={{position:'relative',width:COLS2*CELL2+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div ref={brettRef} className="ww-slot">
+      <div className="ww-frame" style={{position:'relative',width:COLS2*CELL2+26,margin:'0 auto',borderRadius:24,padding:13,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
         <div className="ww-edge ww-edge-t" style={kantenStil(KANTE[boardFlip?'B':'A'],darkMode)}/>
         <div className="ww-edge ww-edge-b" style={kantenStil(KANTE[boardFlip?'A':'B'],darkMode)}/>
@@ -12244,7 +12102,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
       </div>
       </div>
 
-      <div style={{fontSize:9,letterSpacing:3,color:boardFlip?'#ef4444':'#3b82f6',fontWeight:700,textTransform:'uppercase',marginTop:2}}>{'\u25bc'} {t('tv2Goal')} {'\u25bc'}</div>
+      </div>{/* /ww-slot */}
 
       {flash&&<div style={{position:'fixed',bottom:120,left:0,right:0,textAlign:'center',zIndex:60,pointerEvents:'none'}}>
         <span style={{background:'rgba(239,68,68,0.92)',color:'white',padding:'7px 16px',borderRadius:16,fontSize:12,fontWeight:700}}>{flash}</span>
@@ -12333,18 +12191,11 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
       })()}
 
       {/* Emotes (nur Online-Spiel): Knopf unten links, Picker wie im 1v1, Anzeige: eigenes links, die anderen drei rechts nebeneinander in der Farbe ihres Teams */}
-      {useWS&&isOnline&&myToken&&!winner&&!removedMeReason&&(
-        <button data-e2e="tv2-emote-btn" onClick={()=>!emoteCooldown&&setEmotePicker(function(p){return !p;})} disabled={emoteCooldown} className="ww-iconbtn chat"
-          style={{position:'fixed',left:'calc(10px + env(safe-area-inset-left, 0px))',bottom:'calc(14px + env(safe-area-inset-bottom, 0px))',zIndex:210,
-            opacity:dragging?0:(emoteCooldown?0.5:1),pointerEvents:dragging?'none':'auto',
-            animation:emotePicker?'none':'bubble-pulse 2.5s ease-in-out infinite'}}>
-          <BubbleIcon size={24} color="#6366f1"/>
-        </button>
-      )}
       {ORDER_2V2.filter(function(sl){return !!emotes[sl];}).map(function(sl){
         const em=emotes[sl];const tm=TEAM_2V2(sl);const isMine=sl===myToken;
         const andere=ORDER_2V2.filter(function(x){return x!==myToken;});
-        const pos=isMine?{left:14,bottom:84}:{right:14+andere.indexOf(sl)*78,bottom:84};
+        const oben='calc(env(safe-area-inset-top) + 62px)';
+        const pos=isMine?{left:14,top:oben}:{right:14+andere.indexOf(sl)*78,top:oben};
         return(
           <div key={'emote-'+sl+'-'+em.id} data-e2e={'tv2-emote-'+sl} data-emote={em.type} style={{position:'fixed',...pos,zIndex:450,pointerEvents:'none',
             animation:'emote-pop 0.32s cubic-bezier(0.34,1.56,0.64,1) both'}}>
@@ -12352,34 +12203,8 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
           </div>
         );
       })}
-      {emotePicker&&!winner&&(
-        <div onClick={()=>setEmotePicker(false)} style={{position:'fixed',inset:0,zIndex:480}}>
-          <div onClick={function(e){e.stopPropagation();}} style={{position:'fixed',bottom:84,left:'calc(14px + env(safe-area-inset-left, 0px))',
-            background:darkMode?'rgba(22,30,51,0.96)':'rgba(255,255,255,0.97)',borderRadius:18,padding:10,
-            display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,
-            border:'1.5px solid '+(darkMode?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.06)'),boxShadow:'0 8px 28px rgba(0,0,0,0.25)',
-            animation:'picker-pop 0.22s cubic-bezier(0.34,1.56,0.64,1) both',transformOrigin:'bottom left'}}>
-            {EMOTE2_IDS.map(function(k){
-              const c=myTeam==='B'?'#3b82f6':'#ef4444',dk2=myTeam==='B'?'#1e3a5f':'#7f1d1d';
-              return(
-                <button key={k} data-e2e={'tv2-emote-pick-'+k} onClick={function(){triggerEmote2(k);}} disabled={emoteCooldown}
-                  style={{width:58,height:58,padding:0,background:darkMode?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.04)',border:'none',borderRadius:12,
-                    cursor:emoteCooldown?'not-allowed':'pointer',opacity:emoteCooldown?0.4:1,display:'flex',alignItems:'center',justifyContent:'center',
-                    fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                  <EmoteHead color={c} dark={dk2} type={k} size={48}/>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {!winner&&(
-        <div style={{position:'fixed',bottom:'calc(14px + env(safe-area-inset-bottom, 0px))',
-          left:'50%',transform:'translateX(-50%)',
-          width:'min('+(COLS2*CELL2+26)+'px, calc(100vw - 20px))',zIndex:200,
-          display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',
-          gap:6,pointerEvents:'none',opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
+      {(
+        <div className="ww-unten" style={{flexDirection:'column',alignItems:'center',gap:6,pointerEvents:'none',visibility:winner?'hidden':'visible',opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
           {myTurnNow&&(reached[turn]||noMovesNow)?(
             <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:6,pointerEvents:'none'}}>
               <div style={{fontSize:10,color:'#16a34a',fontWeight:800,letterSpacing:0.5,pointerEvents:'none'}}>
@@ -12391,9 +12216,9 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
                   return(
                     <div key={orient} className={"ww-wtool"+(canPlace?" armed":"")}
                       onMouseDown={canPlace?function(e){return startDrag(e,orient);}:undefined} onTouchStart={canPlace?function(e){return startDrag(e,orient);}:undefined}
-                      style={{pointerEvents:'auto',width:orient==='H'?54:36,height:orient==='V'?40:34,
+                      style={{pointerEvents:'auto',width:96,flex:'0 0 auto',
                         cursor:canPlace?'grab':'not-allowed',opacity:canPlace?1:0.4,borderColor:canPlace?colHex+'99':undefined,touchAction:canPlace?'none':'pan-y'}}>
-                      <div style={{background:colHex,borderRadius:3,width:orient==='H'?34:WW2,height:orient==='V'?22:WW2,
+                      <div style={{background:colHex,borderRadius:3,width:orient==='H'?58:12,height:orient==='V'?42:12,
                         boxShadow:'inset 0 1px 0 rgba(255,255,255,0.4),0 2px 4px rgba(0,0,0,0.4)'}}/>
                     </div>
                   );
@@ -12418,11 +12243,11 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
                   return(
                     <div key={orient} className={"ww-wtool"+(canPlace?" armed":"")}
                       onMouseDown={canPlace?function(e){return startDrag(e,orient);}:undefined} onTouchStart={canPlace?function(e){return startDrag(e,orient);}:undefined}
-                      style={{pointerEvents:'auto',width:orient==='H'?54:36,height:orient==='V'?40:34,
+                      style={{pointerEvents:'auto',
                         cursor:canPlace?'grab':'not-allowed',opacity:canPlace?1:0.4,
                         borderColor:canPlace?colHex+'99':undefined,touchAction:canPlace?'none':'pan-y'}}>
                       <div style={{background:colHex,borderRadius:3,
-                        width:orient==='H'?34:WW2,height:orient==='V'?22:WW2,
+                        width:orient==='H'?58:12,height:orient==='V'?42:12,
                         boxShadow:'inset 0 1px 0 rgba(255,255,255,0.4),0 2px 4px rgba(0,0,0,0.4)'}}/>
                     </div>
                   );
@@ -12456,7 +12281,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
 // Browser-Gegenstueck zur App. Der Server (kinghill.js) entscheidet alles; der Browser zeigt nur an und sendet kh_move/kh_wall mit der
 // Stand-Version. Farben fest nach Platz wie in der App (Rot oben, Blau rechts, Gruen unten, Orange links): der Browser hat keinen Shop,
 // und vier verschiedene Farben halten die Spieler auseinander. Ungewertet (keine Coins/XP/ELO). Aufbau und Stil wie 2v2.
-const CELLK=pcFeld(11,Math.max(24,Math.min(36,Math.floor((Math.min(window.innerWidth,520)-42)/11))),60);
+let CELLK=pcFeld(11,Math.max(24,Math.min(36,Math.floor((Math.min(window.innerWidth,520)-42)/11))),60);
 const KH_COL=['#ef4444','#3b82f6','#22c55e','#f97316'];
 const KH_DARK=['#7f1d1d','#1e3a5f','#14532d','#9a3412'];
 const KH_ROT=[180,90,0,270]; // Drehung des Bretts, damit der eigene Platz unten sitzt (Platz 0 oben, 1 rechts, 2 unten, 3 links)
@@ -12516,6 +12341,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
   const mountedRef=React.useRef(true);
   const srTimerRef=React.useRef(null);
   const gridRef=React.useRef(null);
+  const[brettRef,brettPlatz]=useBrettPlatz();
   const prevRef=React.useRef(null);             // Schluessel der Wand-Vorschau unter dem Finger
   const pendRef=React.useRef({v:-1,at:0});      // gesendete Aktion, deren Antwort noch aussteht
   const recvRef=React.useRef(0);                // Zeitpunkt des letzten Stands: die Uhr zaehlt von dort herunter
@@ -12960,17 +12786,10 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
   const myMs=seat>=0?clkOf(seat):0;
   const zrMs=(!over&&gs.turn>=0&&typeof gs.zr==='number')?Math.max(0,gs.zr-(nowMs-recvRef.current)):-1;   // Rest der Zugzeit des Spielers am Zug (der Server schickt zr, Tunay-Wahl 2026-10-16)
   const boardBg='linear-gradient(170deg,var(--hx-ca),var(--hx-cb))';
-  const lineCol=darkMode?'rgba(255,255,255,0.08)':'rgba(20,28,45,0.11)';
+  const lineCol='rgba(19,37,74,0.3)'; // das Brett ist auch im Dunkel-Modus hell
+  if(brettPlatz){CELLK=passFeld(brettPlatz,C,R);WW2=Math.max(6,Math.round(CELLK*0.15));}
   const boardW=C*CELLK;
-  return(
-    <div style={{...sCont,background:'transparent',position:'relative',zIndex:1,paddingBottom:'calc(134px + env(safe-area-inset-bottom, 0px))'}}>
-      <MenuBG dark={darkMode}/>
-      <button onClick={backPressed} style={backChevron}>{chev}{t('tutBack')}</button>
-      {connBanner}
-
-      {/* Vier Spieler-Karten */}
-      <div data-e2e="kh-cards" style={{display:'flex',gap:6,width:Math.min(boardW+26,window.innerWidth-16),maxWidth:'96vw',marginTop:42,marginBottom:6,position:'relative',zIndex:1}}>
-        {[0,1,2,3].map(function(i){
+  const karte=function(i){
           const active=gs.turn===i&&!over,isOut=!!out[i],offl=gs.on&&gs.on[i]===false&&!isOut,me=i===seat;
           const ms=clkOf(i);
           return(
@@ -12992,18 +12811,30 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
               )}
             </div>
           );
-        })}
+  };
+  return(
+    <div className="ww-game" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(boardW+26,344)+'px'}}>
+      <MenuBG dark={darkMode}/>
+      {connBanner}
+      <SpielKopf titel="Hupsy Wall Race">
+        <button onClick={backPressed} style={kopfKnopf}>{!over&&!amOut&&seat>=0?t('giveUp'):<React.Fragment>{chev}{t('tutBack')}</React.Fragment>}</button>
+      </SpielKopf>
+
+      {/* Vier Spieler-Karten */}
+      <div data-e2e="kh-cards" style={{display:'flex',gap:6,width:'min(var(--ww-breite),100%)',marginBottom:6,position:'relative',zIndex:1}}>
+        {[0,1,2,3].filter(function(i){return i!==seat;}).map(karte)}
       </div>
 
       {/* Status */}
       {!over&&<div data-e2e="kh-status" style={{position:'relative',zIndex:2,fontSize:11,fontWeight:800,letterSpacing:0.5,marginBottom:6,padding:'4px 12px',borderRadius:8,
-        background:gs.turn>=0?(KH_COL[gs.turn]+'22'):'rgba(100,116,139,0.15)',color:gs.turn>=0?KH_COL[gs.turn]:'var(--subtle)'}}>
+        background:'rgba(13,23,52,0.9)',border:'1px solid '+(gs.turn>=0?KH_COL[gs.turn]:'rgba(148,163,184,0.5)'),color:gs.turn>=0?KH_COL[gs.turn]:'#cbd5e1'}}>
         {amOut?t('khOutTime'):(myTurn?(t('khYourTurn')+' · '+khFmt(myMs)):(turnName?(turnName+' '+t('khTurnOf')):'…'))}
         {zrMs>=0&&!amOut&&<span data-e2e="kh-zug" style={{marginLeft:8,fontVariantNumeric:'tabular-nums',color:zrMs<=10000?'#ef4444':'inherit'}}>{'· '+t('khMoveShort')+' '+Math.ceil(zrMs/1000)+' '+t('secLabel')}</span>}
       </div>}
 
       {/* Brett (gedreht, damit man selbst unten sitzt) */}
-      <div style={{position:'relative',width:boardW+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div ref={brettRef} className="ww-slot">
+      <div className="ww-frame" style={{position:'relative',width:boardW+26,margin:'0 auto',borderRadius:24,padding:13,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
         <div ref={gridRef} data-e2e="kh-board" data-rot={rot} data-turn={gs.turn} data-v={gs.v} data-seat={seat} data-walls={gs.walls?gs.walls.join(','):''} data-hover={previewKey||''}
           onPointerDown={e=>{rilleMaus.current=e.pointerType==='mouse';}} onPointerMove={rilleBewegt}
@@ -13027,7 +12858,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
               </div>
             );
           });})}
-          {Array.from(walls).map(function(k,wi){const ow=gs.wo&&typeof gs.wo[wi]==='number'?gs.wo[wi]:-1;return <Wall2 key={k} wkey={k} cell={CELLK} color={ow>=0?KH_COL[ow]:(darkMode?'#e2e8f0':'#1e293b')} opacity={1} animate/>;})}
+          {Array.from(walls).map(function(k,wi){const ow=gs.wo&&typeof gs.wo[wi]==='number'?gs.wo[wi]:-1;return <Wall2 key={k} wkey={k} cell={CELLK} color={ow>=0?KH_COL[ow]:'#13254a'} opacity={1} animate/>;})}
           {previewKey&&<Wall2 wkey={previewKey} cell={CELLK} color={previewValid?'#f59e0b':'#ef4444'} opacity={0.6}/>}
           {[0,1,2,3].map(function(i){
             const pos=gs.tokens?gs.tokens[i]:null;
@@ -13044,15 +12875,15 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
         </div>
       </div>
 
+      </div>{/* /ww-slot */}
+
       {flash&&<div style={{position:'fixed',bottom:170,left:0,right:0,textAlign:'center',zIndex:60,pointerEvents:'none'}}>
         <span style={{background:'rgba(239,68,68,0.92)',color:'white',padding:'7px 16px',borderRadius:16,fontSize:12,fontWeight:700}}>{flash}</span>
       </div>}
 
       {/* Mauer-Werkzeug (nur im eigenen Zug aktiv) */}
       {!over&&!amOut&&(
-        <div style={{position:'fixed',bottom:'calc(44px + env(safe-area-inset-bottom, 0px))',left:'50%',transform:'translateX(-50%)',
-          width:'min('+(boardW+26)+'px, calc(100vw - 20px))',zIndex:200,display:'flex',flexDirection:'column',justifyContent:'center',alignItems:'center',
-          gap:6,pointerEvents:'none',opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
+        <div className="ww-unten" style={{pointerEvents:'none',opacity:dragging?0:1,transition:'opacity 0.12s ease'}}>
           <div className="ww-wallctl" style={{pointerEvents:'none'}}>
             <div className="wl">
               <svg width="12" height="12" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2" y="4" width="9" height="6" rx="1"/><rect x="13" y="4" width="9" height="6" rx="1"/><rect x="7" y="12" width="10" height="6" rx="1"/></g></svg>
@@ -13064,9 +12895,9 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
                 return(
                   <div key={orient} data-e2e={'kh-wtool-'+orient} className={'ww-wtool'+(canPlace?' armed':'')}
                     onMouseDown={canPlace?function(e){return startDrag(e,orient);}:undefined} onTouchStart={canPlace?function(e){return startDrag(e,orient);}:undefined}
-                    style={{pointerEvents:'auto',width:orient==='H'?54:36,height:orient==='V'?40:34,cursor:canPlace?'grab':'not-allowed',opacity:canPlace?1:0.4,
+                    style={{pointerEvents:'auto',cursor:canPlace?'grab':'not-allowed',opacity:canPlace?1:0.4,
                       borderColor:canPlace?colHex+'99':undefined,touchAction:canPlace?'none':'pan-y'}}>
-                    <div style={{background:colHex,borderRadius:3,width:orient==='H'?34:WW2,height:orient==='V'?22:WW2,boxShadow:'inset 0 1px 0 rgba(255,255,255,0.4),0 2px 4px rgba(0,0,0,0.4)'}}/>
+                    <div style={{background:colHex,borderRadius:3,width:orient==='H'?58:12,height:orient==='V'?42:12,boxShadow:'inset 0 1px 0 rgba(255,255,255,0.4),0 2px 4px rgba(0,0,0,0.4)'}}/>
                   </div>
                 );
               })}
@@ -13074,6 +12905,8 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
           </div>
         </div>
       )}
+
+      {seat>=0&&<div className="ww-khich" style={{order:9,width:250,display:'flex',marginTop:8,position:'relative',zIndex:1}}>{karte(seat)}</div>}
 
       {/* Wand-Bestaetigung: AUSSERHALB des gedrehten Bretts. position:fixed innerhalb eines transform-Elements haengt am Element, nicht am Bildschirm: die Haekchen standen verschoben, ganz unten ausserhalb des Sichtbaren (Tunay 2026-10-16) */}
       {pendingWall&&!over&&(
@@ -13086,33 +12919,6 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
           </button>
         </div>
       )}
-      {/* Emotes: Knopf links neben dem Mauer-Werkzeug, Picker darueber */}
-      {!over&&!amOut&&seat>=0&&(
-        <button data-e2e="kh-emote-btn" onClick={()=>!emoteCooldown&&setEmotePicker(function(p){return !p;})} disabled={emoteCooldown} className="ww-iconbtn chat"
-          style={{position:'fixed',left:'calc(10px + env(safe-area-inset-left, 0px))',bottom:'calc(52px + env(safe-area-inset-bottom, 0px))',zIndex:210,
-            opacity:dragging?0:(emoteCooldown?0.5:1),pointerEvents:dragging?'none':'auto',animation:emotePicker?'none':'bubble-pulse 2.5s ease-in-out infinite'}}>
-          <BubbleIcon size={24} color="#6366f1"/>
-        </button>
-      )}
-      {emotePicker&&!over&&(
-        <div onClick={()=>setEmotePicker(false)} style={{position:'fixed',inset:0,zIndex:480}}>
-          <div onClick={function(e){e.stopPropagation();}} style={{position:'fixed',bottom:'calc(112px + env(safe-area-inset-bottom, 0px))',left:'calc(14px + env(safe-area-inset-left, 0px))',
-            background:darkMode?'rgba(22,30,51,0.96)':'rgba(255,255,255,0.97)',borderRadius:18,padding:10,display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,
-            border:'1.5px solid '+(darkMode?'rgba(255,255,255,0.1)':'rgba(0,0,0,0.06)'),boxShadow:'0 8px 28px rgba(0,0,0,0.25)',
-            animation:'picker-pop 0.22s cubic-bezier(0.34,1.56,0.64,1) both',transformOrigin:'bottom left'}}>
-            {EMOTE_KH.map(function(kk){
-              return(
-                <button key={kk} data-e2e={'kh-emote-pick-'+kk} onClick={function(){triggerEmote(kk);}} disabled={emoteCooldown}
-                  style={{width:58,height:58,padding:0,background:darkMode?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.04)',border:'none',borderRadius:12,
-                    cursor:emoteCooldown?'not-allowed':'pointer',opacity:emoteCooldown?0.4:1,display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'system-ui,-apple-system,sans-serif'}}>
-                  <EmoteHead color={KH_COL[seat]} dark={KH_DARK[seat]} type={kk} size={48}/>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       {dragging&&(
         <div style={{position:'fixed',pointerEvents:'none',zIndex:400,borderRadius:WW2/2,opacity:0.75,
           width:dragging.orient==='H'?CELLK*2:WW2,height:dragging.orient==='V'?CELLK*2:WW2,background:KH_COL[seat>=0?seat:0],
