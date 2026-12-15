@@ -1000,7 +1000,7 @@
   .pl-scr svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
   .pl-scr button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;} /* Groesse setzt jede Knopf-Klasse selbst */
   .pl-scr{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 46px);}
-  .pl-stores{display:flex;justify-content:center;gap:10px;align-items:flex-start;}
+  .pl-stores{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:flex-start;}
   .pl-stores a{display:block;line-height:0;}.pl-stores img{height:42px;width:auto;display:block;}
   .pl-and{height:42px;border:.5px solid var(--hl);border-radius:8px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;}
   .pl-and small{font-size:9px;letter-spacing:.16em;color:var(--mut);}.pl-and span{font-size:13px;font-weight:500;}
@@ -1015,6 +1015,8 @@
   .pl-head small::after{transform:scaleX(-1);}
   .pl-h1{font-family:var(--disp);font-size:52px;font-weight:200;letter-spacing:-.018em;line-height:1.1;margin:8px 0 0;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;}
   .pl-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:349px){.pl-modes{grid-template-columns:1fr;}} /* kleine Handys: Kartentexte passen sonst nicht (TR, FR) */
+  @media (min-width:350px) and (max-width:379px){.pl-scr .pl-seg button{flex:1 1 auto;}} /* 360 px: Schalterhaelften nach Textlaenge (TR "10 sn/hamle") */
   .pl-shell{padding:5px;border-radius:30px;background:var(--shellbg);border:.5px solid var(--hl);box-shadow:var(--sh);}
   .pl-core{border-radius:25px;background:var(--corebg);box-shadow:inset 0 1px 0 var(--shine),inset 0 0 0 .5px var(--inline);overflow:hidden;}
   .pl-mode{padding:20px 8px 8px;text-align:center;}
@@ -1042,6 +1044,10 @@
   .pl-join{flex:none;font-size:12.5px;font-weight:600;padding:9px 17px;border:0;border-radius:999px;background:var(--btn);color:var(--btnfg)!important;white-space:nowrap;cursor:pointer;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 3px var(--halo),0 6px 14px rgba(0,0,0,.2);}
   .pl-empty{padding:6px 18px 20px;font-size:12.5px;color:var(--mut);}
+  .pl-fehler{padding:14px 18px 0;font-size:12.5px;font-weight:600;color:#ef4444;}
+  .pl-code .pl-rt{flex:1;}.pl-code .pl-rt b{white-space:normal;}
+  .pl-code input{flex:none;width:72px;padding:8px 4px;border-radius:12px;border:.5px solid var(--hl);background:var(--track);color:var(--fg);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.18em;text-align:center;text-transform:uppercase;outline:none;}
+  .pl-code .pl-join:disabled{opacity:.4;cursor:default;}
   .pl-nat{display:flex;align-items:center;gap:12px;}
   .pl-nat em{font-style:normal;font-weight:200;font-size:21px;width:16px;color:var(--acc);font-family:var(--disp);}
   .pl-row u{text-decoration:none;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto;}
@@ -1187,7 +1193,7 @@
   },20000);
 </script>
 
-<script src="js/i18n.js?v=135"></script>
+<script src="js/i18n.js?v=136"></script>
 <script src="js/game-logic.js"></script>
 <script src="js/bot.js?v=4"></script>
 <script src="js/ai.js?v=11"></script>
@@ -4042,6 +4048,9 @@ function App(){
   const[khNeu,setKhNeu]=useState(null);
   const[plLb,setPlLb]=useState('wl');
   const[plRanked,setPlRanked]=useState(null);
+  const[plCode,setPlCode]=useState('');
+  const[khKette,setKhKette]=useState(false); // "Mit Code beitreten": King of the Hill ist der 2. Versuch, 2 vs 2 der 3.
+  const plKetteRef=useRef(null);
   const[hxAppOffen,setHxAppOffen]=useState(false); // Fenster "Hol dir die App" (Karte im Menue oder 1x am Tag nach dem Spiel)
   const hxVorBildRef=useRef(null);
   const[showInbox,setShowInbox]=useState(false);
@@ -4426,7 +4435,13 @@ function App(){
     try{
       const params=new URLSearchParams(window.location.search);
       const j=params.get('join');
-      if(j&&/^[A-Z0-9]{4}$/.test(j.toUpperCase())){
+      const jm=params.get('m');
+      if(j&&/^[A-Z0-9]{4}$/.test(j.toUpperCase())&&(jm==='kh'||jm==='2v2')){
+        // Einladung in eine King-of-the-Hill- oder 2-vs-2-Lobby (Link aus deren Warteraum)
+        if(jm==='kh'){setKhResume(false);setKhJoinCode(j.toUpperCase());setScreen('kinghill');}
+        else{setTv2Resume(false);setTv2JoinCode(j.toUpperCase());setScreen('twovtwo');}
+        window.history.replaceState({},'',window.location.pathname+window.location.hash);
+      }else if(j&&/^[A-Z0-9]{4}$/.test(j.toUpperCase())){
         setCodeInput(j.toUpperCase());
         setScreen('friendPlay');
         // URL aufräumen
@@ -5312,7 +5327,7 @@ function App(){
             if(gsW.nameA||gsW.nameB)setPlayerNames({A:gsW.nameA||'',B:gsW.nameB||''});
             setOppAccountKey(gsW.accountKeyA||null);
             initGame('online','B',codeF,false,gsW.tm,false,gsW.map||mapF,gsW.duelSize||dsF,gsW.turn);
-          }else if(S.current.screen==='waiting'){ setFlash(t('hostNotResponding')); setNavDir('back');setScreen('online'); }
+          }else if(S.current.screen==='waiting'){ setFlash(t('hostNotResponding')); setNavDir('back');setScreen('menu'); }
         });
       } return;
     }
@@ -5321,10 +5336,15 @@ function App(){
       // (Heartbeat, max ~10s) - kein Warten mehr auf den 60s-Notfall-Timer noetig.
       try{WSNET.leaveRoom();}catch(e){}
       setFlash(t('hostNotResponding'));
-      setNavDir('back');setScreen('online');
+      setNavDir('back');setScreen('menu');
       return;
     }
     if(d.type==='error'){
+      // "Mit Code beitreten": der Server nennt nur "falscher modus" -> als Naechstes King of the Hill, dort ggf. 2 vs 2
+      if(d.grund==='falscher modus'&&plKetteRef.current&&S.current.screen==='waiting'){
+        var kc=plKetteRef.current;plKetteRef.current=null;try{WSNET.leaveRoom();}catch(e){}
+        setKhResume(false);setKhKette(true);setKhJoinCode(kc);setNavDir('fwd');setScreen('kinghill');return;
+      }
       // Diese Fehler galten bisher NUR fuer den Beitretenden (Rolle B). Der Host bekam sie nie zu
       // Gesicht: kehrte er in seine eigene Lobby zurueck, waehrend sein alter Platz dort noch
       // belegt war, antwortete der Server 'raum nicht verfuegbar' - und sein Warte-Screen blieb
@@ -5334,7 +5354,7 @@ function App(){
       if(raumFehler&&S.current.screen==='waiting'){
         try{WSNET.leaveRoom();}catch(e){}
         setFlash(!istGast?t('lobbyGone'):(d.grund==='raum voll'?t('lobbyFull'):t('codeNotFound')));
-        setNavDir('back');setScreen('online');
+        setNavDir('back');setScreen('menu');
       } return;
     }
     if(d.type==='reconnect_failed'){
@@ -6305,7 +6325,7 @@ function App(){
       if(!WSNET.roomId)return;
       try{WSNET.leaveRoom();}catch(e){}
       setFlash(t('hostNotResponding'));
-      setNavDir('back');setScreen('online');
+      setNavDir('back');setScreen('menu');
     },60000);
     return()=>clearTimeout(tmo);
   },[screen,onlineRole]);
@@ -6386,14 +6406,14 @@ function App(){
 
   const joinCancelledRef=useRef(false);
 
-  const joinLobby=async(id)=>{
+  const joinLobby=async(id,mode)=>{
     joinCancelledRef.current=false;
     setOppOffline(false);
     if(WS_ENABLED){
       setFlash('');
       setLobbyId(id);setOnlineRole('B');setPrivateCode(null);
       setNavDir('fwd');setScreen('waiting');
-      WSNET.joinRoom(id,{name:getDisplayName(account),akey:account?account.key:null},wsLobbyTrampRef.current);
+      WSNET.joinRoom(id,{name:getDisplayName(account),akey:account?account.key:null},wsLobbyTrampRef.current,mode);
       return;
     }
     // Atomarer Beitritt via Transaction — verhindert dass der Host-Heartbeat
@@ -6451,7 +6471,7 @@ function App(){
       }
     }
     if(!joinCancelledRef.current){
-      setFlash(t('hostNotResponding'));setScreen('online');
+      setFlash(t('hostNotResponding'));setScreen('menu');
       // Platz wieder freigeben, sonst bleibt die Lobby fuer alle "voll".
       try{
         await window.db.ref(`barricade_lobby_${id}`).transaction(cur=>{
@@ -6967,7 +6987,7 @@ function App(){
   if(screen==='twovtwo')return <TwoVTwo t={t} darkMode={darkMode} account={account} joinCode={tv2JoinCode} resume={tv2Resume} neu={tv2Neu} onNeuUsed={()=>setTv2Neu(null)} onJoinCodeUsed={()=>setTv2JoinCode(null)} onRecordResult={(won)=>{const acc=accRef.current;if(!acc)return;const ns=applyMatchResult(acc.stats||freshAccountStats(),won,'2v2');const na={...acc,stats:ns};setAccount(na);saveAccountProfile(acc.key,{stats:ns});}} onExit={()=>{setTv2JoinCode(null);setTv2Resume(false);setNavDir('back');setScreen('menu');}}/>;
 
   // ── King of the Hill (4 Spieler) Mount ──
-  if(screen==='kinghill')return <KingHill t={t} darkMode={darkMode} account={account} joinCode={khJoinCode} resume={khResume} neu={khNeu} onNeuUsed={()=>setKhNeu(null)} onJoinCodeUsed={()=>setKhJoinCode(null)} onExit={()=>{setKhJoinCode(null);setKhResume(false);setNavDir('back');setScreen('menu');}}/>;
+  if(screen==='kinghill')return <KingHill t={t} darkMode={darkMode} account={account} onFalscherModus={khKette?function(c){setKhKette(false);setTv2Resume(false);setTv2JoinCode(c);setNavDir('fwd');setScreen('twovtwo');}:null} joinCode={khJoinCode} resume={khResume} neu={khNeu} onNeuUsed={()=>setKhNeu(null)} onJoinCodeUsed={()=>setKhJoinCode(null)} onExit={()=>{setKhJoinCode(null);setKhResume(false);setNavDir('back');setScreen('menu');}}/>;
 
   // ── MENU ──────────────────────────────────────────────────
   if(screen==='menu'){
@@ -7013,8 +7033,10 @@ function App(){
     // Startseite "B edel 1 Platin" (Tunay 2026-12-14, Muster docs/superpowers/specs/2026-12-14-web-edel-muster.html)
     // Handy mit Werbung: Werbeplatz ueber dem Titel (js/werbung.js)
     const kopfWerbung=!!(window.WWWerbung&&WWWerbung.kopfAktiv(adminCfg,cookieConsent==='all'));
+    const plMitCode=function(){if(!/^[A-Z0-9]{4}$/.test(plCode))return;setFlash('');plKetteRef.current=plCode;setPlCode('');joinLobby(plCode,'1v1');};
     const plSetze=function(k,f,v){setPlWahl(function(w){var n={...w};n[k]={...w[k]};n[k][f]=v;return n;});};
     const plZehn=feat('blitz')&&feat('blitzTime10');
+    const plBadge={en:['appstore-en.svg',126],tr:['appstore-tr.svg',159],fr:['appstore-fr.svg',133]}[lang]||['appstore.svg',126];
     const plErstellen=function(k){
       var w=plWahl[k];
       if(k==='tv2'){setTv2Resume(false);setTv2JoinCode(null);setTv2Neu({priv:w.priv});setNavDir('fwd');setScreen('twovtwo');return;}
@@ -7098,7 +7120,7 @@ function App(){
       <div className="pl-scr">
         {/* Store-Links: App Store links, Google Play rechts ("bald", solange Wall Race dort nicht oeffentlich ist) */}
         <div className="pl-stores">
-          <a href={HX_STORES.ios.url||'https://apps.apple.com/app/id6828859992'} target="_blank" rel="noopener noreferrer" data-e2e="pl-appstore"><img src="appstore.svg" alt="App Store" width={120} height={42}/></a>
+          <a href={HX_STORES.ios.url||'https://apps.apple.com/app/id6828859992'} target="_blank" rel="noopener noreferrer" data-e2e="pl-appstore"><img src={plBadge[0]} alt="App Store" width={plBadge[1]} height={42}/></a>
           {HX_STORES.android.url?(
             <a href={HX_STORES.android.url} target="_blank" rel="noopener noreferrer"><div className="pl-and"><small>ANDROID</small><span>Google Play</span></div></a>
           ):(
@@ -7122,6 +7144,7 @@ function App(){
         </div>
         <div className="pl-h2">{t('plLobbys')}{globalStats.online>0&&adminCfg.features.showPresence?<span>{globalStats.online+' online'}</span>:null}</div>
         <div className="pl-shell"><div className="pl-core" data-e2e="pl-lobbys">
+          {flash?<div className="pl-fehler" data-e2e="pl-fehler">{flash}</div>:null}
           {feat('online')&&(
             <div className="pl-row pl-zeile" data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
               <div className="pl-rt"><b>{t('wl_titel')}</b><i>{wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}</i></div>
@@ -7138,6 +7161,15 @@ function App(){
             <div className="pl-row pl-zeile" data-e2e="pl-bots" onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}>
               <div className="pl-rt"><b>{t('vsBot')}</b><i>{t('vsBotDesc')}</i></div>
               <span className="pl-join">{t('hxPlay')}</span>
+            </div>
+          )}
+          {feat('online')&&(
+            <div className="pl-row pl-code">
+              <div className="pl-rt"><b>{t('plMitCode')}</b></div>
+              <input data-e2e="pl-code" value={plCode} maxLength={4} placeholder="XXXX" autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                onChange={e=>{setPlCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4));setFlash('');}}
+                onKeyDown={e=>{if(e.key==='Enter')plMitCode();}}/>
+              <button className="pl-join" data-e2e="pl-code-los" disabled={plCode.length!==4} onClick={plMitCode}>{t('join')}</button>
             </div>
           )}
           {feat('online')&&plGruppe(t('duel')+' & '+t('classic'),pl1,'pl-liste-1v1')}
@@ -7170,7 +7202,10 @@ function App(){
             :<div className="pl-empty" style={{paddingTop:18}}>{t('plKeineWertung')}</div>
           )}
         </div></div>
-        {/* Hilfe, Post, Einstellungen: leise Text-Links unten (nicht im Muster, Tunay entscheidet) */}
+        <div className="pl-foot" style={{marginTop:14}}>
+          <button data-e2e="pl-alle" onClick={()=>{setNavDir('fwd');setScreen('leaderboard');}}>{t('plAlle')+' \u2192'}</button>
+        </div>
+        {/* Hilfe, Post, Einstellungen: leise Text-Links unten (nicht im Muster, Tunay 15.12.: so lassen) */}
         <div className="pl-foot">
           <button data-e2e="pl-hilfe" onClick={openTutorial}>{t('hxHelp')}</button>
           <button data-e2e="pl-post" onClick={()=>setShowInbox(true)}>{t('hxPost')}{unreadCount>0&&<b>{unreadCount>9?'9+':unreadCount}</b>}</button>
@@ -7823,7 +7858,7 @@ function App(){
 
   // ── RANKED ──────────────────────────────────────────────
   if(screen==='leaderboard'){
-    return <LeaderboardScreen t={t} darkMode={darkMode} goBack={goBack} account={account} lang={lang}/>;
+    return <LeaderboardScreen t={t} darkMode={darkMode} goBack={goBack} account={account} lang={lang} startTab={plLb==='wl'?'weltliga':'ranked'}/>;
   }
 
   if(screen==='ranked'){
@@ -10459,6 +10494,23 @@ function BotIcon({size,color}){
     <line x1="12" y1="4.5" x2="12" y2="8"/><circle cx="12" cy="3.5" r="1.3" fill={c} stroke="none"/><line x1="2.5" y1="12.5" x2="4" y2="12.5"/><line x1="20" y1="12.5" x2="21.5" y2="12.5"/>
   </svg>;
 }
+// Einladen in eine 2-vs-2- oder King-of-the-Hill-Lobby: Link mit Spielart (?join=CODE&m=...), Aufbau wie im 1-gegen-1-Warteraum
+function EinladenKnoepfe({t,code,modus}){
+  const[kopiert,setKopiert]=React.useState(false);
+  if(!code)return null;
+  const url=window.location.origin+window.location.pathname+'?join='+code+'&m='+modus;
+  const wa=encodeURIComponent((t('whatsappInvite')||'')+code+' · '+url);
+  const knopf={flex:1,padding:'12px 10px',border:'none',borderRadius:12,fontWeight:800,cursor:'pointer',fontSize:13,textAlign:'center',fontFamily:'system-ui,-apple-system,sans-serif'};
+  return(
+    <div style={{display:'flex',gap:8,width:'100%',marginTop:12}}>
+      <button data-e2e="einladen-wa" onClick={()=>{window.open('https://wa.me/?text='+wa,'_blank');}} style={{...knopf,background:'#25D366',color:'white',boxShadow:'0 4px 12px rgba(37,211,102,0.32)'}}>
+        <span style={{display:'inline-flex',alignItems:'center',gap:6,justifyContent:'center'}}><PhoneIcon size={14} color="#fff"/>{t('shareWhatsApp')}</span>
+      </button>
+      <button data-e2e="einladen-link" data-url={url} onClick={()=>{try{navigator.clipboard.writeText(url).then(function(){setKopiert(true);setTimeout(function(){setKopiert(false);},2000);});}catch(e){}}}
+        style={{...knopf,background:'var(--card)',color:'var(--text)',border:'1.5px solid var(--border)',boxShadow:'var(--shadow-soft)'}}>{kopiert?t('copied'):t('copyLink')}</button>
+    </div>
+  );
+}
 function PhoneIcon({size,color}){
   const s=size||20;const c=color||'currentColor';
   return <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:'block'}}>
@@ -11885,6 +11937,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
               <span style={{fontSize:11,fontWeight:700,color:codeFlash?'#16a34a':'var(--subtle)'}}>{codeFlash?t('tv2Copied'):t('tv2Copy')}</span>
             </button>
             <div className="hx-on" style={{fontSize:12,fontWeight:600,marginTop:8}}>{t('shareCode')}</div>
+            <EinladenKnoepfe t={t} code={lobbyCode} modus="2v2"/>
           </div>
 
           <div style={{display:'flex',gap:10,marginBottom:14}}>
@@ -12338,7 +12391,7 @@ function khWallOk(key,walls,tokens,out,R,C,m){
   return true;
 }
 function khFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
-function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed}){
+function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed,onFalscherModus}){
   const[sub,setSub]=React.useState('start'); // start | lobby | game
   const[lobbyCode,setLobbyCode]=React.useState('');
   const[players,setPlayers]=React.useState([]); // [{name,on,host}] in Beitrittsreihenfolge
@@ -12592,7 +12645,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,
       const g=d.grund||'';
       if(g==='raum nicht gefunden'||g==='raum nicht verfuegbar'){setError(t('tv2NotFound'));setLoading(false);wsActiveRef.current=false;try{WSNET.leaveRoom();}catch(e){}}
       else if(g==='raum voll'){setError(t('lobbyFull4'));setLoading(false);wsActiveRef.current=false;try{WSNET.leaveRoom();}catch(e){}}
-      else if(g==='falscher modus'){setError(t('khWrongMode'));setLoading(false);wsActiveRef.current=false;try{WSNET.leaveRoom();}catch(e){}}
+      else if(g==='falscher modus'){var fc=WSNET.roomId;setLoading(false);wsActiveRef.current=false;try{WSNET.leaveRoom();}catch(e){}if(onFalscherModus&&fc)onFalscherModus(fc);else setError(t('khWrongMode'));}
       else if(g==='nur host')flashMsg(t('khHostOnly'),2200);
       else if(g==='spieler fehlen')flashMsg(t('khNeed4'),2500);
       else if(g==='spieler getrennt')flashMsg(t('tv2NotAllOn'),2500);
@@ -12772,6 +12825,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,
               <span style={{fontSize:11,fontWeight:700,color:codeFlash?'#16a34a':'var(--subtle)'}}>{codeFlash?t('tv2Copied'):t('tv2Copy')}</span>
             </button>
             <div className="hx-on" style={{fontSize:12,fontWeight:600,marginTop:8}}>{t('shareCode')}</div>
+            <EinladenKnoepfe t={t} code={lobbyCode} modus="kh"/>
           </div>
           <div style={{background:'var(--card)',borderRadius:16,padding:'12px',border:'1.5px solid var(--border)',marginBottom:14,boxShadow:'var(--shadow-soft)'}}>
             {[0,1,2,3].map(function(i){
