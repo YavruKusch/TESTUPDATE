@@ -972,7 +972,8 @@
     .ww-game .ww-unten{margin-top:2px;}
   }
   /* Querformat am Handy: alles links in einer Spalte, das Brett rechts in voller Hoehe */
-  @media (orientation:landscape) and (max-height:520px){
+  /* Breite Fenster (Computer, Tablet quer) bekommen dieselbe Anordnung: Spalte links, Brett rechts in voller Hoehe (Tunay 2026-12-15 "Brett viel zu klein, ganze Breite nutzen") */
+  @media (orientation:landscape) and (max-height:520px),(min-width:900px) and (min-aspect-ratio:4/3){
     .ww-game{position:relative;align-items:flex-start!important;justify-content:center;padding-left:calc(8px + env(safe-area-inset-left))!important;}
     .ww-game>*{--ww-breite:min(38vw,300px);}
     .ww-game>.ww-slot{position:absolute;top:4px;bottom:4px;right:env(safe-area-inset-right);left:calc(min(38vw,300px) + 16px + env(safe-area-inset-left));}
@@ -996,6 +997,44 @@
     --inline:rgba(45,74,126,.08);--medal:linear-gradient(180deg,#fff,#e6ecf7);--track:rgba(45,74,126,.09);--sel:#fff;--selline:rgba(45,74,126,.14);--btn:linear-gradient(180deg,#2e456f,#17264a 55%,#0f1a36);
     --btnfg:#fff;--halo:rgba(45,74,126,.08);--title:linear-gradient(180deg,#0e1528,#3b568a);}
   .pl-bg{position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none;}
+  /* Platin-Material fuer die gemeinsamen Bausteine (Platte, Rund-Knopf, Hauptknopf, Titel): flach und matt statt dicker Comic-Kante */
+  html.pl-welt{--pl-btn:linear-gradient(180deg,#2e456f,#17264a 55%,#0f1a36);--pl-btnfg:#fff;--pl-edge:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 3px rgba(45,74,126,.08),0 6px 14px rgba(25,45,90,.22);}
+  html.pl-welt.dark,html.pl-welt body.dark{--pl-btn:linear-gradient(180deg,#fff,#dfe8f8 46%,#b6c7e8);--pl-btnfg:#0a1226;--pl-edge:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 3px rgba(190,208,245,.09),0 6px 14px rgba(0,0,0,.3);}
+  html.pl-welt .hx-plate{border:1px solid var(--hx-line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 26px -14px var(--hx-sh);}
+  html.pl-welt .hx-press:active{transform:scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 12px -8px var(--hx-sh);}
+  html.pl-welt .hx-rnd{border:1px solid var(--hx-rndl);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 14px -8px var(--hx-sh);}
+  html.pl-welt .hx-rnd:active{transform:scale(.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+  html.pl-welt .hx-btn::before{display:none;}
+  html.pl-welt .hx-face{min-height:52px;margin-bottom:0;padding:0 18px;border:0;border-radius:999px;background:var(--pl-btn);color:var(--pl-btnfg);box-shadow:var(--pl-edge);font-family:var(--hx-f);font-size:15px;font-weight:600;letter-spacing:.06em;}
+  html.pl-welt .hx-btn:active .hx-face{transform:scale(.97);}
+  html.pl-welt .hx-on{text-shadow:none;}
+  html.pl-welt .hx-h{font-family:var(--hx-f);font-weight:600;letter-spacing:-.01em;text-transform:none;}
+  /* Wochen-/Saison-Banner: ruhiger Blauverlauf mit duenner Kante statt Comic-Block */
+  html.pl-welt div[style*="rgb(15, 42, 106)"]{background:linear-gradient(180deg,#3b5f9e,#25407a)!important;border:1px solid rgba(190,210,255,.28)!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 26px -14px var(--hx-sh)!important;}
+  html.pl-welt div[style*="rgb(15, 42, 106)"] *{font-family:var(--hx-f)!important;letter-spacing:0!important;text-shadow:none!important;}
+  html.pl-welt .hx-zeile{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 20px -12px var(--hx-sh);}
+  html.pl-welt .hx-mode-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
+  /* Hauptknoepfe mit festem Comic-Verlauf im Code (Gold, Blau): Platin-Pille. Nur <button>, damit runde Symbol-Flaechen mit demselben Verlauf bleiben */
+  html.pl-welt button[style*="rgb(255, 223, 94)"],html.pl-welt button[style*="rgb(63, 125, 242)"]{background:var(--pl-btn)!important;color:var(--pl-btnfg)!important;border:0!important;border-radius:999px!important;box-shadow:var(--pl-edge)!important;font-family:var(--hx-f)!important;font-size:15px!important;font-weight:600!important;letter-spacing:.06em!important;text-shadow:none!important;}
+  html.pl-welt [style*="rgb(22, 163, 74), rgb(21, 128, 61)"]{background:linear-gradient(180deg,#22a35a,#17753f)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 20px -12px rgba(0,0,0,.5)!important;}
+  /* Text direkt auf dem Hintergrund war fest weiss (Comic-Himmel): im Hellmodus dunkel; auf Knoepfen und gruenen Flaechen bleibt es weiss */
+  html.pl-welt:not(.dark) .hx-on{color:var(--hx-ink);text-shadow:none;}
+  html.pl-welt:not(.dark) .hx-h{color:var(--hx-ink);text-shadow:none;}
+  html.pl-welt:not(.dark) [style*="rgba(9, 24, 64, 0.6)"]:not([style*="gradient"]):not([style*="background: rgb"]):not([style*="background-color"]){color:var(--hx-ink)!important;text-shadow:none!important;}
+  html.pl-welt.dark [style*="rgba(9, 24, 64, 0.6)"],html.pl-welt body.dark [style*="rgba(9, 24, 64, 0.6)"],html.pl-welt .hx-h,html.pl-welt .hx-on{text-shadow:none;}
+  html.pl-welt:not(.dark) button .hx-on,html.pl-welt:not(.dark) [style*="rgb(22, 163, 74)"] .hx-on{color:#fff;}
+  /* Platin-Schicht fuer die uebrigen Bildschirme: nur Variablen, Brett-Farben (bf, ca, cb) bleiben */
+  html.pl-welt{--hx-f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;--hx-fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+    --hx-ink:#0e1528;--hx-ink2:#66728c;--hx-plate1:#ffffff;--hx-plate2:#eef2fa;--hx-line:rgba(45,74,126,.2);--hx-kontur:rgba(45,74,126,.2);
+    --hx-sky1:#dfe9fb;--hx-sky2:#eef2fa;--hx-sky3:#f3f5fa;--hx-sh:rgba(25,45,90,.16);--hx-rnd1:#ffffff;--hx-rnd2:#e6ecf7;--hx-rndl:rgba(45,74,126,.22);--hx-rnde:rgba(45,74,126,.22);
+    --hx-nav1:#ffffff;--hx-nav2:#eef2fa;--hx-navl:rgba(45,74,126,.16);--hx-navt:#66728c;--hx-soft:rgba(45,74,126,.07);
+    --bg:#eef2fa;--card:#ffffff;--text:#0e1528;--subtle:#66728c;--muted:#66728c;--border:rgba(45,74,126,.2);--border-soft:rgba(45,74,126,.12);
+    --shadow-card:0 14px 30px rgba(25,45,90,.12);--shadow-soft:0 6px 16px rgba(25,45,90,.12);--msec-bg:rgba(45,74,126,.06);--msec-border:rgba(45,74,126,.14);}
+  html.pl-welt.dark,html.pl-welt body.dark{--hx-ink:#eef3fc;--hx-ink2:#93a0bb;--hx-plate1:#1c2644;--hx-plate2:#121a30;--hx-line:rgba(190,210,255,.16);--hx-kontur:rgba(190,210,255,.16);
+    --hx-sky1:#1b2c58;--hx-sky2:#0e1730;--hx-sky3:#070b16;--hx-sh:rgba(0,0,0,.5);--hx-rnd1:#2a3860;--hx-rnd2:#1a2442;--hx-rndl:rgba(190,210,255,.2);--hx-rnde:rgba(190,210,255,.2);
+    --hx-nav1:#1c2644;--hx-nav2:#121a30;--hx-navl:rgba(190,210,255,.14);--hx-navt:#93a0bb;--hx-soft:rgba(255,255,255,.06);
+    --bg:#0e1730;--card:#1c2644;--text:#eef3fc;--subtle:#93a0bb;--muted:#93a0bb;--border:rgba(190,210,255,.16);--border-soft:rgba(190,210,255,.1);
+    --shadow-card:0 16px 34px rgba(0,0,0,.4);--shadow-soft:0 6px 16px rgba(0,0,0,.35);--msec-bg:rgba(255,255,255,.04);--msec-border:rgba(190,210,255,.12);}
   .pl-scr *{box-sizing:border-box;}
   .pl-scr svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
   .pl-scr button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;} /* Groesse setzt jede Knopf-Klasse selbst */
@@ -1591,7 +1630,7 @@ function useBrettPlatz(){
   },[el]);
   return[setEl,platz];
 }
-function passFeld(platz,spalten,zeilen){return Math.max(14,Math.min(72,Math.floor(Math.min((platz.w-28)/spalten,(platz.h-34)/zeilen))));}
+function passFeld(platz,spalten,zeilen){return Math.max(14,Math.min(110,Math.floor(Math.min((platz.w-28)/spalten,(platz.h-34)/zeilen))));}
 
 const kopfKnopf={height:40,padding:'0 14px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,
   background:'linear-gradient(var(--hx-plate1),var(--hx-plate2))',color:'var(--hx-ink)',border:'3px solid var(--hx-line)',borderRadius:14,
@@ -4688,6 +4727,9 @@ function App(){
     }).catch(function(){});
     return function(){cancelled=true;setBanInfo(null);};
   },[account?account.key:null]);
+  // Platin-Schicht ("Web edel"): alle Bildschirme AUSSER dem laufenden Spiel nehmen Farben und Schrift der Startseite an (CSS-Variablen, siehe html.pl-welt).
+  // Das Brett und seine Rahmen behalten ihre eigenen Variablen; 2 vs 2 und King of the Hill schalten die Klasse selbst (Warteraum ja, Spiel nein).
+  useEffect(()=>{document.documentElement.classList.toggle('pl-welt',screen!=='game');},[screen]);
   useEffect(()=>{snapPosRef.current=snapPos;},[snapPos]);
   useEffect(()=>{hammerTargetRef.current=hammerTarget;},[hammerTarget]);
   useEffect(()=>{
@@ -10970,6 +11012,7 @@ const backChevron={position:'fixed',left:'calc(10px + env(safe-area-inset-left, 
 function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed}){
   const[wallBarPos]=React.useState(function(){try{return localStorage.getItem('ww_wallbarpos')||'bottom';}catch(e){return 'bottom';}});
   const[sub,setSub]=React.useState('config');
+  React.useEffect(function(){document.documentElement.classList.toggle('pl-welt',sub!=='game');return function(){document.documentElement.classList.add('pl-welt');};},[sub]); // Platin-Look ausser im laufenden Spiel
   const[tokens,setTokens]=React.useState({A1:{r:ROWS2-1,c:3},A2:{r:ROWS2-1,c:5},B1:{r:0,c:3},B2:{r:0,c:5}});
   const[walls,setWalls]=React.useState(new Set());
   const[barr,setBarr]=React.useState({A:BARR2,B:BARR2});
@@ -12413,6 +12456,7 @@ function khWallOk(key,walls,tokens,out,R,C,m){
 function khFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
 function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed,onFalscherModus}){
   const[sub,setSub]=React.useState('start'); // start | lobby | game
+  React.useEffect(function(){document.documentElement.classList.toggle('pl-welt',sub!=='game');return function(){document.documentElement.classList.add('pl-welt');};},[sub]); // Platin-Look ausser im laufenden Spiel
   const[lobbyCode,setLobbyCode]=React.useState('');
   const[players,setPlayers]=React.useState([]); // [{name,on,host}] in Beitrittsreihenfolge
   const[isHost,setIsHost]=React.useState(false);
