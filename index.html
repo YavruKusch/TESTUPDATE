@@ -7177,6 +7177,9 @@ function App(){
               <span className="pl-join">{t('hxPlay')}</span>
             </div>
           )}
+          {feat('online')&&plGruppe(t('duel')+' & '+t('classic'),pl1,'pl-liste-1v1')}
+          {feat('twovtwo')&&plGruppe('2 vs 2',plT,'pl-liste-2v2')}
+          {khAn&&plGruppe(t('khTitle'),plK,'pl-liste-kh')}
           {feat('online')&&(
             <div className="pl-row pl-code">
               <div className="pl-rt"><b>{t('plMitCode')}</b></div>
@@ -7186,9 +7189,6 @@ function App(){
               <button className="pl-join" data-e2e="pl-code-los" disabled={plCode.length!==4} onClick={plMitCode}>{t('join')}</button>
             </div>
           )}
-          {feat('online')&&plGruppe(t('duel')+' & '+t('classic'),pl1,'pl-liste-1v1')}
-          {feat('twovtwo')&&plGruppe('2 vs 2',plT,'pl-liste-2v2')}
-          {khAn&&plGruppe(t('khTitle'),plK,'pl-liste-kh')}
           {feat('bots')&&(
             <div className="pl-row pl-zeile pl-bt" data-e2e="pl-bots" onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}>
               <div className="pl-rt"><b>{t('vsBot')}</b><i>{t('vsBotDesc')}</i></div>
