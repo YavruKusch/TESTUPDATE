@@ -1,4 +1,5 @@
-// Werbung im Browser: AdSense-Banner + Vollbild zwischen Matches (H5 Games Ads, adBreak).
+// Werbung im Browser: AdSense-Banner + eigenes Vollbild-Fenster mit festen Zeiten (Tunay 2026-12-16): 5 s beim Start,
+// 5 s nach jedem Match, 30 s nach jedem 3. Match. Die Laenge bestimmt dieses Fenster, nicht Google; der Anzeigenblock darin ist normale AdSense-Display-Werbung.
 // Bleibt komplett aus (kein Skript, kein Platz), solange PUB leer ist oder der Admin-Schalter
 // features.werbung aus ist. Plaetze und Haeufigkeit: ROADMAP Entscheidungsstand Punkt 3.
 // Zustimmung (KVKK: auch nicht-personalisierte Werbung braucht sie) kommt aus dem Cookie-Fenster von
@@ -6,16 +7,17 @@
 // Kein ?. / ?? (alte Safari), laeuft ohne Babel.
 (function(){
   var PUB = '';                                  // ca-pub-..., kommt mit dem AdSense-Konto
-  var SLOT = { unten: '', seite: '', kopf: '' }; // Anzeigenblock-IDs aus AdSense
+  var SLOT = { unten: '', seite: '', kopf: '', liste: '', voll: '' }; // Anzeigenblock-IDs aus AdSense
   if (location.hostname !== 'play.hupsy.app') PUB = '';   // nur play.hupsy.app zeigt Werbung, wrongway.app bleibt frei (Tunay 2026-10-31); Vorschau geht ueberall
   var BREIT = 1100;                              // ab dieser Fensterbreite Streifen links + rechts auf JEDEM Bildschirm (Tunay 2026-12-15: "ueberall an der Seite, full"; vorher 1280)
   var UNTEN_H = window.innerWidth < 600 ? 50 : 60;                              // reservierte Hoehe unten (px)
   var UNTEN_IM_MATCH = true;                     // auch im Match unten ein Banner (Tunay 2026-12-15: "auch im Spiel drinnen"); das Brett liegt im Rest
   var MATCH = { game: 1, twovtwo: 1, kinghill: 1 };           // Bildschirme mit laufendem Brett
-  var STANDARD_JEDES = 2;                        // Vollbild nach jedem n-ten Match (Tunay 2026-11-11: jedes 2. Spiel, vorher 3)
+  var STANDARD_JEDES = 3;                        // jedes n-te Match bekommt die LANGE Pause (Tunay 2026-12-16: jedes 3.; Admin-Wert werbungJedes ueberschreibt)
+  var KURZ_S = 5, LANG_S = 30, START_S = 5;      // Sekunden: nach jedem Match / jedes n-te Match / beim App-Start
 
   var vorschau = /[?&]werbungvorschau=1/.test(location.search);  // graue Kaesten statt echter Werbung
-  var an = false, vollbild = false, jedes = STANDARD_JEDES, geladen = false, zaehler = 0, faellig = false;
+  var an = false, vollbild = false, jedes = STANDARD_JEDES, geladen = false, zaehler = 0, faellig = false, faelligSek = KURZ_S, startGezeigt = false, offen = false;
   var bild = 'menu', ok = false, boxen = {};
   function ag(){ return (window.adsbygoogle = window.adsbygoogle || []); }
 
@@ -23,14 +25,11 @@
     if (geladen || vorschau) return;
     geladen = true;
     ag();
-    window.adBreak = window.adConfig = function(o){ ag().push(o); };
     var s = document.createElement('script');
     s.async = true;
     s.crossOrigin = 'anonymous';
     s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + PUB;
-    s.setAttribute('data-ad-frequency-hint', '120s');   // Google-Mindestabstand zwischen Vollbildern
     document.head.appendChild(s);
-    window.adConfig({ preloadAdBreaks: 'on', sound: 'on' });
   }
 
   function box(name, css, format){
@@ -62,14 +61,48 @@
     delete boxen[name];
   }
 
-  // Vorschau: grauer Vollbild-Platzhalter, sofort wegtippbar (echte Laenge bestimmt Google)
-  function vorschauVollbild(o){
+  // Vollbild-Fenster mit festem Countdown (Vorschau: grauer Platzhalter statt Anzeige). Nie zwei gleichzeitig. Kommt keine
+  // Anzeige (Werbeblocker, nichts zu liefern), schliesst es nach 2 s: niemand wartet vor einem leeren Feld.
+  function zwischen(sek, fertig){
+    if (offen){ if (fertig) fertig(); return; }
+    offen = true;
     var d = document.createElement('div');
     d.id = 'ww-werbung-vollbild';
-    d.style.cssText = 'position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;background:rgba(90,90,90,0.95);color:#fff;font:600 18px system-ui,sans-serif;';
-    d.textContent = 'Vollbild-Anzeige  \u2715';
-    d.onclick = function(){ if (d.parentNode) d.parentNode.removeChild(d); if (o && o.adBreakDone) o.adBreakDone(); };
+    d.style.cssText = 'position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(8,12,24,0.96);';
+    var feld = document.createElement('div');
+    feld.style.cssText = 'width:min(336px,92vw);height:min(280px,50vh);display:flex;align-items:center;justify-content:center;overflow:hidden;';
+    var ins = null;
+    if (vorschau){
+      feld.style.background = 'rgba(128,128,128,0.35)';
+      feld.style.color = '#fff';
+      feld.style.font = '600 18px system-ui,sans-serif';
+      feld.textContent = 'Anzeige';
+    } else {
+      ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.style.cssText = 'display:block;width:100%;height:100%;';
+      ins.setAttribute('data-ad-client', PUB);
+      ins.setAttribute('data-ad-slot', SLOT.voll);
+      ins.setAttribute('data-ad-format', 'auto');
+      ins.setAttribute('data-full-width-responsive', 'true');
+      feld.appendChild(ins);
+    }
+    var zahl = document.createElement('div');
+    zahl.style.cssText = 'color:#fff;font:700 20px system-ui,sans-serif;';
+    zahl.textContent = sek + ' s';
+    d.appendChild(feld); d.appendChild(zahl);
     document.body.appendChild(d);
+    if (ins) ag().push({});
+    var rest = sek, ende = false, tick = null;
+    function schluss(){
+      if (ende) return;
+      ende = true; clearInterval(tick);
+      if (d.parentNode) d.parentNode.removeChild(d);
+      offen = false;
+      if (fertig) fertig();
+    }
+    tick = setInterval(function(){ rest--; zahl.textContent = rest + ' s'; if (rest <= 0) schluss(); }, 1000);
+    if (ins) setTimeout(function(){ if (ins.getAttribute('data-ad-status') !== 'filled') schluss(); }, 2000);
   }
 
   function aktualisieren(){
@@ -102,6 +135,8 @@
       var n = cfg && cfg.werbungJedes;
       jedes = (typeof n === 'number' && n >= 1 && n <= 50 && Math.floor(n) === n) ? n : STANDARD_JEDES;
       aktualisieren();
+      // App-Start: einmal je Seitenaufruf, sobald Zustimmung und Schalter da sind (nicht mitten in einem Match)
+      if (vollbild && ok && !startGezeigt && !MATCH[bild]){ startGezeigt = true; zwischen(START_S); }
     },
     // Vollbild erst beim Verlassen des Endbildschirms Richtung Menue: nie mitten in eine Revanche,
     // deren Uhr online schon laeuft
@@ -111,22 +146,17 @@
       bild = name;
       if (faellig && !MATCH[name] && name !== 'end'){
         faellig = false;
-        if (vollbild && ok){ lief = true; (vorschau ? vorschauVollbild : window.adBreak)({ type: 'next', name: 'match_ende' }); }
+        if (vollbild && ok){ lief = true; zwischen(faelligSek); }
       }
       aktualisieren();
       return lief;
     },
-    // Revanche-Knopf: ist ein Vollbild faellig, erst die Werbung, dann weiter. Online startet die Revanche erst, wenn
-    // beide sie wollen, die Uhr laeuft also noch nicht; der Gegner wartet hoechstens die Werbung ab. Kommt keine Werbung
-    // in Gang (Werbeblocker, Skript fehlt), geht es nach 2 s trotzdem weiter, spaetestens nach 60 s in jedem Fall.
+    // Revanche-Knopf: ist eine Pause faellig, erst die Werbung, dann weiter. Online startet die Revanche erst, wenn
+    // beide sie wollen, die Uhr laeuft also noch nicht; der Gegner wartet hoechstens die Werbung ab (5 oder 30 s).
     weiter: function(fn){
       if (!faellig || !vollbild || !ok){ fn(); return; }
       faellig = false;
-      var fertig = false, laeuft = false;
-      function los(){ if (!fertig){ fertig = true; fn(); } }
-      (vorschau ? vorschauVollbild : window.adBreak)({ type: 'next', name: 'revanche', beforeAd: function(){ laeuft = true; }, adBreakDone: los });
-      if (!vorschau) setTimeout(function(){ if (!laeuft) los(); }, 2000);
-      setTimeout(los, 60000);
+      zwischen(faelligSek, fn);
     },
     // Handy-Menue: statt Logo + Schriftzug ein 320x100-Platz (Tunay-Wahl B). kopfAktiv entscheidet beim Rendern,
     // kopf(el) fuellt den leeren Platz genau einmal (React ruft den ref bei jedem Rendern erneut auf)
@@ -155,11 +185,33 @@
       el.appendChild(ins);
       ag().push({});
     },
+    // Banner ueber der Lobbyliste der Startseite (Tunay 2026-12-16), alle Fensterbreiten
+    listeAktiv: function(cfg, zustimmung){
+      var f = (cfg && cfg.features) || {};
+      return (vorschau || (!!f.werbung && !!PUB)) && zustimmung === true;
+    },
+    liste: function(el){
+      if (!el || el.firstChild || !(vorschau || PUB)) return;
+      if (vorschau){
+        el.style.cssText += 'background:rgba(128,128,128,0.35);border-radius:10px;display:flex;align-items:center;justify-content:center;';
+        el.appendChild(document.createElement('span')).textContent = 'Anzeige';
+        return;
+      }
+      laden();
+      var ins = document.createElement('ins');
+      ins.className = 'adsbygoogle';
+      ins.style.cssText = 'display:block;width:100%;height:100px;';
+      ins.setAttribute('data-ad-client', PUB);
+      ins.setAttribute('data-ad-slot', SLOT.liste);
+      ins.setAttribute('data-ad-format', 'horizontal');
+      el.appendChild(ins);
+      ag().push({});
+    },
     // nach dem Ende eines echten Matches; true = beim naechsten Weg ins Menue kommt ein Vollbild-Versuch
     matchEnde: function(){
       if (!vollbild || !ok) return false;
       zaehler++;
-      if (zaehler % jedes !== 0) return false;
+      faelligSek = (zaehler % jedes === 0) ? LANG_S : KURZ_S;
       faellig = true;
       return true;
     }
