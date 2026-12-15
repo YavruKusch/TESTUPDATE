@@ -839,8 +839,6 @@
   .ww-edge{position:absolute;left:18px;right:18px;height:2.5px;border-radius:3px;z-index:4;pointer-events:none;}
   .ww-edge-t{top:6px;background:linear-gradient(90deg,transparent,#ec5346 25%,#ec5346 75%,transparent);box-shadow:0 0 11px #ec5346,0 0 22px rgba(216,57,45,0.53);}
   .ww-edge-b{bottom:6px;background:linear-gradient(90deg,transparent,#4793ec 25%,#4793ec 75%,transparent);box-shadow:0 0 11px #4793ec,0 0 22px rgba(59,130,246,0.53);}
-  .ww-stud{position:absolute;width:9px;height:9px;top:50%;margin-top:-4.5px;transform:rotate(45deg);border-radius:2px;z-index:4;pointer-events:none;background:linear-gradient(135deg,#aab4c6,#3a4252);box-shadow:0 1px 2px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.5);}
-  .ww-stud-l{left:3px;} .ww-stud-r{right:3px;}
   @keyframes ww-dotb{0%,100%{transform:scale(1);opacity:0.9;}50%{transform:scale(1.16);opacity:1;}}
   /* ===== Design v8: Spielerkarten + VS-Trenner (Preview) ===== */
   .ww-players{display:flex;align-items:stretch;gap:9px;}
@@ -966,6 +964,10 @@
     .ww-duell .ww-pcard .ww-stone{width:28px!important;height:28px!important;}
     .ww-duell .ww-pcard .ww-ptimetop{margin:0;}
     .ww-duell .ww-pcard.ich{height:36px;margin-top:4px;}
+    .ww-duell .ww-pcard:not(.ich){height:40px;padding-top:2px;padding-bottom:2px;}
+    .ww-duell .ww-pcard:not(.ich) .ww-pinfo{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+    .ww-duell .ww-pcard:not(.ich) .ww-ptimetop{order:3;margin-left:auto;}
+    .ww-duell .ww-pcard:not(.ich) .ww-ptcap,.ww-duell .ww-pcard:not(.ich) [data-wl-landname]{display:none;}
     .ww-unten .wl{display:none;}
     .ww-unten .ww-wallctl{padding:5px 11px 8px;}
     .ww-game .ww-wtool{height:48px;border-radius:15px;}
@@ -8944,8 +8946,6 @@ function App(){
           background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
           <div className="ww-edge ww-edge-t" style={kantenStil((rKarten?RC:KANTE)[rBoardFlip?'B':'A'],darkMode)}/>
           {rMap==='duel'&&<div className="ww-edge ww-edge-b" style={kantenStil((rKarten?RC:KANTE)[rBoardFlip?'A':'B'],darkMode)}/>}
-          <div className="ww-stud ww-stud-l"/>
-          <div className="ww-stud ww-stud-r"/>
         <div style={{position:'relative',width:COLS*CELL,height:ROWS*CELL,...sGrid,
           background:'linear-gradient(170deg,var(--hx-ca),var(--hx-cb))',
           border:'none',
@@ -9698,7 +9698,11 @@ function App(){
             boxShadow:'0 4px 12px rgba(99,102,241,0.5),inset 0 1px 0 rgba(255,255,255,0.4),inset 0 -3px 6px rgba(49,46,129,0.6)'}}>
             <BrickWallIcon size={17} light/>
           </div>
-          <div className="hx-on" style={{fontSize:16,letterSpacing:-0.2}}>Hupsy Wall Race</div>
+          {RP===0&&introTimeLbl?(
+            <div style={{padding:'4px 10px',borderRadius:10,fontSize:12,fontWeight:800,letterSpacing:0.3,background:'var(--hx-plate1)',border:'2px solid var(--hx-line)',color:gameTimeMode.indexOf('blitz-')===0?'#d97706':'#3b82f6',display:'flex',alignItems:'center',gap:5}}>
+              <ModeGlyph kind={gameTimeMode.indexOf('blitz-')===0?'bolt':'clock'} size={12} color={gameTimeMode.indexOf('blitz-')===0?'#d97706':'#3b82f6'}/><span>{introTimeLbl}</span>
+            </div>
+          ):<div className="hx-on" style={{fontSize:16,letterSpacing:-0.2}}>Hupsy Wall Race</div>}
         </div>
         {!winner&&(
           <div style={{display:'flex',alignItems:'center',gap:6}}>
@@ -9731,15 +9735,15 @@ function App(){
       </div>
 
       {/* Mode badges */}
-      {(gameTimeMode!=='none'||chaosMode||dropMode||hammerMode)&&(
+      {((RP!==0&&gameTimeMode!=='none')||chaosMode||dropMode||hammerMode)&&(
         <div style={{display:'flex',gap:6,marginBottom:8,width:'100%',maxWidth:360,flexWrap:'wrap'}}>
-          {gameTimeMode.indexOf('classic-')===0&&(
+          {RP!==0&&gameTimeMode.indexOf('classic-')===0&&(
             <div style={{padding:'3px 9px',borderRadius:10,fontSize:10,fontWeight:800,letterSpacing:0.4,
               background:'var(--hx-plate1)',border:'2px solid var(--hx-line)',color:'#3b82f6',display:'flex',alignItems:'center',gap:4}}>
               <ModeGlyph kind="clock" size={11} color="#3b82f6"/><span>{gameTimeMode==='classic-3'?'3':gameTimeMode==='classic-5'?'5':'8'} {t('minLabel')}</span>
             </div>
           )}
-          {gameTimeMode.indexOf('blitz-')===0&&(
+          {RP!==0&&gameTimeMode.indexOf('blitz-')===0&&(
             <div style={{padding:'3px 9px',borderRadius:10,fontSize:10,fontWeight:800,letterSpacing:0.4,
               background:'var(--hx-plate1)',border:'2px solid var(--hx-line)',color:'#d97706',display:'flex',alignItems:'center',gap:4}}>
               <ModeGlyph kind="bolt" size={11} color="#d97706"/><span>{gameTimeMode==='blitz-5'?'5':gameTimeMode==='blitz-8'?'8':'10'} {t('secLabel')}</span>
@@ -9865,8 +9869,6 @@ function App(){
         animation:'game-enter 0.46s cubic-bezier(0.22,1,0.36,1) backwards'}}>
       <div className="ww-edge ww-edge-t" style={kantenStil(selectedMap==='duel'?MC[gameMode==='online'&&onlineRole==='B'?'B':'A']:'#22c55e',darkMode)}/>
       {selectedMap==='duel'&&<div className="ww-edge ww-edge-b" style={kantenStil(MC[gameMode==='online'&&onlineRole==='B'?'A':'B'],darkMode)}/>}
-      <div className="ww-stud ww-stud-l"/>
-      <div className="ww-stud ww-stud-r"/>
       {(()=>{
         const boardFlip=gameMode==='online'&&onlineRole==='B'&&selectedMap==='duel';
         const gcGoal=selectedMap==='duel'?MC.A:'#22c55e';
@@ -12198,8 +12200,6 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
         <div className="ww-edge ww-edge-t" style={kantenStil(KANTE[boardFlip?'B':'A'],darkMode)}/>
         <div className="ww-edge ww-edge-b" style={kantenStil(KANTE[boardFlip?'A':'B'],darkMode)}/>
-        <div className="ww-stud ww-stud-l"/>
-        <div className="ww-stud ww-stud-r"/>
       <div ref={gridRef} data-e2e="tv2-board" data-hover={previewKey||''} data-walls={Array.from(walls).join(',')}
         onPointerDown={e=>{rilleMaus.current=e.pointerType==='mouse';}} onPointerMove={rilleBewegt}
         onPointerLeave={e=>{if(e.pointerType==='mouse'&&!dragging&&!pendingWall)setPreviewKey(null);}} onClickCapture={rilleKlick}
