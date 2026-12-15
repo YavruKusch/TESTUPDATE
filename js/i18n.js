@@ -451,4 +451,4 @@ fr:{
 }
 };
 function getInitialLang(){try{var s=localStorage.getItem('ww_lang');if(s&&I18N[s])return s;}catch(e){}return 'en';}
-function getInitialDark(){try{return localStorage.getItem('ww_dark')==='1';}catch(e){return false;}}
+function getInitialDark(){try{return localStorage.getItem('ww_dark')!=='0';}catch(e){return true;}}

@@ -1,5 +1,5 @@
 // Wrong Way PWA Service Worker
-const CACHE = 'wrongway-v271';
+const CACHE = 'wrongway-v273';
 
 self.addEventListener('install', e => {
   e.waitUntil(

@@ -10,7 +10,7 @@
      Lokale Adressen ausgenommen, sonst waere die Entwicklungs- und Handy-Vorschau nicht mehr
      aufrufbar (localhost hat kein https). -->
 <script>try{var h=location.hostname;if(location.protocol==='http:'&&h!=='localhost'&&h!=='127.0.0.1'&&h.indexOf('192.168.')!==0&&h.indexOf('10.')!==0&&!/^172\.(1[6-9]|2[0-9]|3[01])\./.test(h))location.replace('https://'+location.host+location.pathname+location.search+location.hash);}catch(e){}</script>
-<script>try{if(localStorage.getItem('ww_dark')==='1')document.documentElement.classList.add('dark');}catch(e){}</script>
+<script>try{if(localStorage.getItem('ww_dark')!=='0')document.documentElement.classList.add('dark');}catch(e){}</script>
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1044,6 +1044,15 @@
   .pl-join{flex:none;font-size:12.5px;font-weight:600;padding:9px 17px;border:0;border-radius:999px;background:var(--btn);color:var(--btnfg)!important;white-space:nowrap;cursor:pointer;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 3px var(--halo),0 6px 14px rgba(0,0,0,.2);}
   .pl-empty{padding:6px 18px 20px;font-size:12.5px;color:var(--mut);}
+  .pl-row{flex-wrap:wrap;}
+  .pl-flags{flex:0 0 100%;display:flex;gap:7px;margin-top:11px;}
+  .pl-wl{background:linear-gradient(90deg,rgba(90,140,255,.16),rgba(90,140,255,.03));}
+  .pl-rk{background:linear-gradient(90deg,rgba(235,190,80,.2),rgba(235,190,80,.03));}
+  .pl-rk .pl-rt b{color:#e8c25c;}.pl-light .pl-rk .pl-rt b,.pl.light .pl-rk .pl-rt b{color:#9a6e00;}
+  .pl-rk .pl-join{background:linear-gradient(#f7de92,#d8a636)!important;color:#3b2900!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 3px rgba(235,190,80,.22),0 6px 14px rgba(0,0,0,.2);}
+  .pl-bt{background:rgba(140,150,165,.09);}
+  .pl-bt .pl-rt b{color:var(--mut);}
+  .pl-bt .pl-join{background:rgba(140,150,165,.22)!important;color:var(--mut)!important;box-shadow:none;}
   .pl-fehler{padding:14px 18px 0;font-size:12.5px;font-weight:600;color:#ef4444;}
   .pl-code .pl-rt{flex:1;}.pl-code .pl-rt b{white-space:normal;}
   .pl-code input{flex:none;width:72px;padding:8px 4px;border-radius:12px;border:.5px solid var(--hl);background:var(--track);color:var(--fg);font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.18em;text-align:center;text-transform:uppercase;outline:none;}
@@ -1193,12 +1202,12 @@
   },20000);
 </script>
 
-<script src="js/i18n.js?v=136"></script>
+<script src="js/i18n.js?v=137"></script>
 <script src="js/game-logic.js"></script>
 <script src="js/bot.js?v=4"></script>
 <script src="js/ai.js?v=11"></script>
 <script src="js/sound.js"></script>
-<script src="js/werbung.js?v=7"></script>
+<script src="js/werbung.js?v=8"></script>
 <script type="text/babel" data-presets="react">
 const { useState, useEffect, useRef, useMemo } = React;
 
@@ -7146,20 +7155,15 @@ function App(){
         <div className="pl-shell"><div className="pl-core" data-e2e="pl-lobbys">
           {flash?<div className="pl-fehler" data-e2e="pl-fehler">{flash}</div>:null}
           {feat('online')&&(
-            <div className="pl-row pl-zeile" data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
+            <div className="pl-row pl-zeile pl-wl" data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
               <div className="pl-rt"><b>{t('wl_titel')}</b><i>{wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}</i></div>
               <span className="pl-join">{t('hxPlay')}</span>
+              <div className="pl-flags" data-e2e="pl-flaggen">{['DE','TR','BR','US','FR','JP','GB','IT','KR'].map(function(c){return <WlFlagge key={c} land={c} h={15}/>;})}</div>
             </div>
           )}
           {feat('ranked')&&(
-            <div className="pl-row pl-zeile" data-e2e="pl-ranked" onClick={()=>{setNavDir('fwd');setScreen('ranked');}}>
+            <div className="pl-row pl-zeile pl-rk" data-e2e="pl-ranked" onClick={()=>{setNavDir('fwd');setScreen('ranked');}}>
               <div className="pl-rt"><b>{'Ranked'}</b><i>{t('rankedMenuDesc')}</i></div>
-              <span className="pl-join">{t('hxPlay')}</span>
-            </div>
-          )}
-          {feat('bots')&&(
-            <div className="pl-row pl-zeile" data-e2e="pl-bots" onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}>
-              <div className="pl-rt"><b>{t('vsBot')}</b><i>{t('vsBotDesc')}</i></div>
               <span className="pl-join">{t('hxPlay')}</span>
             </div>
           )}
@@ -7175,6 +7179,12 @@ function App(){
           {feat('online')&&plGruppe(t('duel')+' & '+t('classic'),pl1,'pl-liste-1v1')}
           {feat('twovtwo')&&plGruppe('2 vs 2',plT,'pl-liste-2v2')}
           {khAn&&plGruppe(t('khTitle'),plK,'pl-liste-kh')}
+          {feat('bots')&&(
+            <div className="pl-row pl-zeile pl-bt" data-e2e="pl-bots" onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}>
+              <div className="pl-rt"><b>{t('vsBot')}</b><i>{t('vsBotDesc')}</i></div>
+              <span className="pl-join">{t('hxPlay')}</span>
+            </div>
+          )}
         </div></div>
         <div className="pl-h2">{t('plBestenliste')}</div>
         <div className="pl-seg pl-wide">

@@ -10,7 +10,7 @@
   if (location.hostname !== 'play.hupsy.app') PUB = '';   // nur play.hupsy.app zeigt Werbung, wrongway.app bleibt frei (Tunay 2026-10-31); Vorschau geht ueberall
   var BREIT = 1280;                              // ab dieser Fensterbreite Streifen links + rechts
   var UNTEN_H = 60;                              // reservierte Hoehe unten (px)
-  var UNTEN_IM_MATCH = false;                    // im Match unten nichts (Spiel-Leisten liegen dort); am PC nur die Streifen
+  var UNTEN_IM_MATCH = true;                     // auch im Match unten ein Banner (Tunay 2026-12-15: "auch im Spiel drinnen"); das Brett liegt im Rest
   var MATCH = { game: 1, twovtwo: 1, kinghill: 1 };           // Bildschirme mit laufendem Brett
   var STANDARD_JEDES = 2;                        // Vollbild nach jedem n-ten Match (Tunay 2026-11-11: jedes 2. Spiel, vorher 3)
 
