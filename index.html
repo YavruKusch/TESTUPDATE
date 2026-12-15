@@ -1016,6 +1016,9 @@
   html.pl-welt .hx-zeile{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 20px -12px var(--hx-sh);}
   html.pl-welt .hx-mode-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.3);}
   /* Hauptknoepfe mit festem Comic-Verlauf im Code (Gold, Blau): Platin-Pille. Nur <button>, damit runde Symbol-Flaechen mit demselben Verlauf bleiben */
+  html.pl-welt button[style*="rgb(255, 223, 94)"] svg[stroke="#fff"],html.pl-welt button[style*="rgb(63, 125, 242)"] svg[stroke="#fff"]{stroke:var(--pl-btnfg);}
+  html.pl-welt button[style*="rgb(255, 223, 94)"] path[fill="#fff"],html.pl-welt button[style*="rgb(63, 125, 242)"] path[fill="#fff"]{fill:var(--pl-btnfg);}
+  html.pl-welt button[style*="padding: 9px 4px"][style]{font-size:13px!important;letter-spacing:0!important;}
   html.pl-welt button[style*="rgb(255, 223, 94)"],html.pl-welt button[style*="rgb(63, 125, 242)"]{background:var(--pl-btn)!important;color:var(--pl-btnfg)!important;border:0!important;border-radius:999px!important;box-shadow:var(--pl-edge)!important;font-family:var(--hx-f)!important;font-size:15px!important;font-weight:600!important;letter-spacing:.06em!important;text-shadow:none!important;}
   html.pl-welt [style*="rgb(22, 163, 74), rgb(21, 128, 61)"]{background:linear-gradient(180deg,#22a35a,#17753f)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 20px -12px rgba(0,0,0,.5)!important;}
   /* Text direkt auf dem Hintergrund war fest weiss (Comic-Himmel): im Hellmodus dunkel; auf Knoepfen und gruenen Flaechen bleibt es weiss */
@@ -1243,7 +1246,7 @@
 </script>
 
 <script src="js/i18n.js?v=138"></script>
-<script src="js/game-logic.js"></script>
+<script src="js/game-logic.js?v=2"></script>
 <script src="js/bot.js?v=4"></script>
 <script src="js/ai.js?v=11"></script>
 <script src="js/sound.js"></script>
@@ -1256,7 +1259,7 @@ let COLS=9,ROWS=13,WW=8;const BARR=10;
 // 320 px Luft fuer Kopf, Spielerkarten, Ziel-Leisten und die Mauer-Leiste unten; die Mauer-Dicke waechst mit (WW).
 const PC_BREIT=window.innerWidth>=1100&&!!window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
 // Rahmen-Dicke des Bretts: am schmalen Handy duenn, damit die Felder die Breite nutzen (Tunay 2026-12-15 "Race zu klein")
-const RP=window.innerWidth<500?5:13;
+const RP=window.innerWidth<500?0:13;
 function pcFeld(zeilen,alt,max){return PC_BREIT?Math.max(alt,Math.min(max,Math.floor((window.innerHeight-320)/zeilen))):alt;}
 let CELL=Math.max(34,Math.min(40,Math.floor((window.innerWidth-46)/COLS)));
 // Feldgröße je Modus setzen. Classic bleibt 9x13. Duell: Blitz 7x7, Standard 9x9.
@@ -6446,7 +6449,7 @@ function App(){
     if(WS_ENABLED){
       // WS-Modus: Raum auf dem Server, Code = Raum-ID (privat kurz, oeffentlich lang)
       const id=isPrivate?randId(4):randId(6);
-      WSNET.openLobby(id,ov?{map:ov.map,size:duelSize,barr:gameBarr,tm:ov.tm,ch:0,dp:false,hm:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0}
+      WSNET.openLobby(id,ov?{map:ov.map,size:ov.size||duelSize,barr:ov.barr||gameBarr,tm:ov.tm,ch:0,dp:false,hm:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0}
         :{map:selectedMap,size:duelSize,barr:gameBarr,tm:gameTimeMode,ch:chaosMode?1:0,dp:dropMode,hm:hammerMode?1:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0},{name:getDisplayName(account),akey:account?account.key:null},wsLobbyTrampRef.current);
       setLobbyId(id);setOnlineRole('A');
       setPrivateCode(isPrivate?id:null);
@@ -7120,8 +7123,9 @@ function App(){
       if(k==='tv2'){setTv2Resume(false);setTv2JoinCode(null);setTv2Neu({priv:w.priv});setNavDir('fwd');setScreen('twovtwo');return;}
       if(k==='kh'){setKhResume(false);setKhJoinCode(null);setKhNeu({priv:w.priv});setNavDir('fwd');setScreen('kinghill');return;}
       var map=k==='duel'?'duel':'classic';var tm=plZehn?w.tm:'classic-3';
-      setSelectedMap(map);setGameTimeMode(tm);setChaosMode(false);setHammerMode(false);setDropMode(false);
-      createLobby(!!w.priv,{map:map,tm:tm});
+      // Die Startseite zeigt weder Feldgroesse noch Mauerzahl: immer Standard (9x9, 10 Mauern), nie der Rest einer frueheren Lobby (Opus-Fund 15.12.)
+      setSelectedMap(map);setGameTimeMode(tm);setChaosMode(false);setHammerMode(false);setDropMode(false);setDuelSize('standard');setGameBarr(10);
+      createLobby(!!w.priv,{map:map,tm:tm,size:'standard',barr:10});
     };
     const plZeit=function(tm){return tm==='blitz-10'?t('plZehnS'):tm&&tm.indexOf('classic-')===0?(tm.slice(8)+' '+t('minLabel')):tm&&tm.indexOf('blitz-')===0?(tm.slice(6)+' '+t('secLabel')+' / '+t('plZug')):t('noTimer');};
     const plPfeil=<i><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i>;
