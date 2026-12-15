@@ -975,6 +975,24 @@
   }
   /* Querformat am Handy: alles links in einer Spalte, das Brett rechts in voller Hoehe */
   @media (max-width:500px) and (orientation:portrait){.ww-game{padding-left:3px!important;padding-right:3px!important;}}
+  /* Handy hochkant, 1 gegen 1 (Tunay 2026-12-16, Wahl B): Platz fuer das Banner unten. Kopfzeile (Logo, Zeit-Chip, Beschriftungen) faellt weg, ihre zwei Knoepfe sitzen rechts in der Zeile der Gegner-Karte; Karten und Mauer-Leiste flacher. Brett von ca. 28 auf ca. 34 px Feldgroesse. */
+  @media (max-width:500px) and (orientation:portrait){
+    .ww-duell{position:relative;}
+    .ww-duell .ww-kopf{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:8px;width:auto!important;margin:0!important;z-index:6;}
+    .ww-duell .ww-kopf .ww-kopflogo{display:none!important;}
+    .ww-duell .ww-kopf button{height:34px!important;padding:0 10px!important;}
+    .ww-duell .ww-kopf button span{display:none!important;}
+    .ww-duell .ww-kopf button[data-armed="1"]{padding:0 8px!important;}
+    .ww-duell .ww-kopf button[data-armed="1"] span{display:inline!important;}
+    .ww-duell .ww-afkchip{position:absolute;right:0;top:100%;margin-top:3px;white-space:nowrap;}
+    .ww-duell .ww-pcard:not(.ich){width:calc(100% - 100px)!important;align-self:flex-start;margin-left:4px;height:34px;}
+    .ww-duell .ww-pcard.ich{height:30px;margin-top:3px;}
+    .ww-duell .ww-pcard .ww-figslot{width:26px;height:26px;}
+    .ww-duell .ww-pcard .ww-stone{width:22px!important;height:22px!important;}
+    .ww-duell .ww-wtool{height:38px;}
+    .ww-duell .ww-wtool:not([data-e2e])>div{max-height:28px!important;}
+    .ww-duell .ww-unten .ww-wallctl{padding:3px 8px 4px;}
+  }
   /* Breite Fenster (Computer, Tablet quer) bekommen dieselbe Anordnung: Spalte links, Brett rechts in voller Hoehe (Tunay 2026-12-15 "Brett viel zu klein, ganze Breite nutzen") */
   @media (orientation:landscape) and (max-height:520px),(min-width:900px) and (min-aspect-ratio:4/3){
     .ww-game{position:relative;align-items:flex-start!important;justify-content:center;padding-left:calc(8px + env(safe-area-inset-left))!important;}
@@ -9696,8 +9714,8 @@ function App(){
       )}
 
       {/* Header */}
-      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',width:'min(var(--ww-breite),100%)',marginBottom:8}}>
-        <div style={{display:'flex',alignItems:'center',gap:9}}>
+      <div className="ww-kopf" style={{display:'flex',alignItems:'center',justifyContent:'space-between',width:'min(var(--ww-breite),100%)',marginBottom:8}}>
+        <div className="ww-kopflogo" style={{display:'flex',alignItems:'center',gap:9}}>
           <div style={{width:30,height:30,borderRadius:9,
             background:'linear-gradient(#3f7df2,#1d47a6)',
             display:'flex',alignItems:'center',justifyContent:'center',
@@ -9713,7 +9731,7 @@ function App(){
         {!winner&&(
           <div style={{display:'flex',alignItems:'center',gap:6}}>
             {afkTimeLeft>0&&afkTimeLeft<=20&&gameMode==='online'&&(WSNET.roomId||turn===onlineRole)&&(
-              <div style={{
+              <div className="ww-afkchip" style={{
                 padding:'4px 9px',borderRadius:10,
                 background:(WSNET.roomId&&turn!==onlineRole)?'#3b82f6':(afkTimeLeft<=10?'#ef4444':'#f59e0b'),
                 color:'white',fontSize:12,fontWeight:900,
@@ -9724,7 +9742,7 @@ function App(){
               </div>
             )}
             <WandBestKnopf t={t}/>
-            <button onClick={handleGiveUp} style={{
+            <button onClick={handleGiveUp} data-armed={giveUpArmed?'1':'0'} style={{
               height:40,padding:'0 13px',cursor:'pointer',
               display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:2,
               background:giveUpArmed?'#ef4444':'linear-gradient(var(--hx-plate1),var(--hx-plate2))',
