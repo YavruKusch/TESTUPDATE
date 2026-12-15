@@ -1252,7 +1252,7 @@
 <script src="js/bot.js?v=4"></script>
 <script src="js/ai.js?v=11"></script>
 <script src="js/sound.js"></script>
-<script src="js/werbung.js?v=9"></script>
+<script src="js/werbung.js?v=10"></script>
 <script type="text/babel" data-presets="react">
 const { useState, useEffect, useRef, useMemo } = React;
 
@@ -8276,6 +8276,12 @@ function App(){
       <div style={{width:'100%',maxWidth:300,position:'relative',zIndex:1}}>
         <ScreenHead icon={<BotIcon size={28} color="#fff"/>} iconBg="linear-gradient(135deg,#64748b,#475569)"
           title={t('chooseDifficulty')} sub={t('vsBotDesc')}/>
+        {feat('race')&&(
+          <div data-e2e="bot-modus" style={{display:'flex',gap:8,marginBottom:12}}>
+            <button data-e2e="bot-modus-duel" onClick={()=>setSelectedMap('duel')} className={'hx-opt'+(selectedMap!=='classic'?' on':'')} aria-pressed={selectedMap!=='classic'} style={{flex:1,padding:'12px 6px'}}><b>{t('duel')}</b><small>9 x 9</small></button>
+            <button data-e2e="bot-modus-race" onClick={()=>setSelectedMap('classic')} className={'hx-opt'+(selectedMap==='classic'?' on':'')} aria-pressed={selectedMap==='classic'} style={{flex:1,padding:'12px 6px'}}><b>{t('classic')}</b><small>9 x 13</small></button>
+          </div>
+        )}
         <div style={{display:'flex',flexDirection:'column',gap:9}}>
           {[
             {k:'easy',color:'#16a34a',bg:'linear-gradient(135deg,#16a34a,#15803d)'},
