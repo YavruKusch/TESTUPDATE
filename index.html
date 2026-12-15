@@ -983,6 +983,74 @@
   .ww-game .ww-wallctl{border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 0 var(--hx-line),0 18px 30px -16px rgba(0,0,0,.85);}
   .ww-game .ww-wtool{border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(120,80,20,.25),0 5px 10px rgba(0,0,0,.45);}
   @keyframes ww-goalpulse{0%,100%{opacity:0.3;}50%{opacity:0.7;}}
+  /* Web edel: Startseite "B edel 1 Platin" (Tunay 2026-12-14), 1:1 aus docs/superpowers/specs/2026-12-14-web-edel-muster.html (Klassen B + E) */
+  .pl{--disp:BlinkMacSystemFont,-apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;position:relative;z-index:1;width:100%;font-family:var(--hx-f);}
+  /* Seitenregeln nur in .pl-scr: die Fenster (Optionen, Post, Cookie) haengen im selben Wurzel-Element und bleiben unveraendert */
+  .pl-scr{color:var(--fg);text-align:left;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;}
+  .pl.dark{--bg:radial-gradient(80% 30% at 85% 6%,#2b4a7c,transparent 70%),radial-gradient(80% 36% at 0 55%,#1c2b55,transparent 70%),#070b16;--fg:#eef3fc;--mut:#93a0bb;--acc:#c3d3f0;--hl:rgba(190,210,255,.13);
+    --surf:linear-gradient(180deg,#1a2339,#0f1628);--onfg:#fff;--sh:0 16px 34px rgba(0,0,0,.38);--shellbg:rgba(255,255,255,.03);--corebg:linear-gradient(175deg,#1c2644,#121a30 46%,#0c1222);--shine:rgba(255,255,255,.13);
+    --inline:rgba(255,255,255,.045);--medal:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.015));--track:rgba(2,5,14,.55);--sel:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));
+    --selline:rgba(255,255,255,.2);--btn:linear-gradient(180deg,#fff,#dfe8f8 46%,#b6c7e8);--btnfg:#0a1226;--halo:rgba(190,208,245,.09);--title:linear-gradient(180deg,#fff 30%,#a9bfe6 72%,#e6edfc);}
+  .pl.light{--bg:radial-gradient(80% 30% at 85% 6%,#cfe0fb,transparent 70%),radial-gradient(80% 36% at 0 55%,#e2e6f8,transparent 70%),#f3f5fa;--fg:#0e1528;--mut:#66728c;--acc:#2d4a7e;--hl:rgba(45,74,126,.18);
+    --surf:linear-gradient(180deg,#fdfeff,#eef1f9);--onfg:#0e1528;--sh:0 18px 36px rgba(25,45,90,.10);--shellbg:rgba(255,255,255,.55);--corebg:linear-gradient(175deg,#fff,#f4f6fc);--shine:#fff;
+    --inline:rgba(45,74,126,.08);--medal:linear-gradient(180deg,#fff,#e6ecf7);--track:rgba(45,74,126,.09);--sel:#fff;--selline:rgba(45,74,126,.14);--btn:linear-gradient(180deg,#2e456f,#17264a 55%,#0f1a36);
+    --btnfg:#fff;--halo:rgba(45,74,126,.08);--title:linear-gradient(180deg,#0e1528,#3b568a);}
+  .pl-bg{position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none;}
+  .pl-scr *{box-sizing:border-box;}
+  .pl-scr svg{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;}
+  .pl-scr button{font-family:inherit;color:inherit;-webkit-tap-highlight-color:transparent;} /* Groesse setzt jede Knopf-Klasse selbst */
+  .pl-scr{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 46px);}
+  .pl-stores{display:flex;justify-content:center;gap:10px;align-items:flex-start;}
+  .pl-stores a{display:block;line-height:0;}.pl-stores img{height:42px;width:auto;display:block;}
+  .pl-and{height:42px;border:.5px solid var(--hl);border-radius:8px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;}
+  .pl-and small{font-size:9px;letter-spacing:.16em;color:var(--mut);}.pl-and span{font-size:13px;font-weight:500;}
+  .pl-hint{text-align:center;font-size:12px;color:var(--mut);margin:6px 0 18px;}
+  .pl-top{display:flex;justify-content:space-between;align-items:center;}
+  .pl-top a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;text-decoration:none;}
+  .pl-me{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--acc);background:var(--surf);border:.5px solid var(--hl);box-shadow:0 0 0 4px var(--halo),inset 0 1px 0 var(--shine);}
+  .pl-me svg{width:19px;height:19px;}
+  .pl-head{text-align:center;margin:24px 0 36px;}
+  .pl-head small{display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;letter-spacing:.62em;text-transform:uppercase;color:var(--acc);font-weight:600;}
+  .pl-head small::before,.pl-head small::after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--acc));}
+  .pl-head small::after{transform:scaleX(-1);}
+  .pl-h1{font-family:var(--disp);font-size:52px;font-weight:200;letter-spacing:-.018em;line-height:1.1;margin:8px 0 0;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .pl-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pl-shell{padding:5px;border-radius:30px;background:var(--shellbg);border:.5px solid var(--hl);box-shadow:var(--sh);}
+  .pl-core{border-radius:25px;background:var(--corebg);box-shadow:inset 0 1px 0 var(--shine),inset 0 0 0 .5px var(--inline);overflow:hidden;}
+  .pl-mode{padding:20px 8px 8px;text-align:center;}
+  .pl-ring{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;padding:4px;border:.5px solid var(--hl);}
+  .pl-ring i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--medal);box-shadow:inset 0 1px 0 var(--shine);color:var(--acc);}
+  .pl-ring svg{width:22px;height:22px;stroke-width:1.1;}
+  .pl-mt{font-family:var(--disp);font-size:17px;font-weight:300;letter-spacing:.005em;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.2;margin-bottom:8px;}
+  .pl-seg{display:flex;background:var(--track);border-radius:999px;padding:3px;margin-top:6px;box-shadow:inset 0 1px 3px rgba(0,0,0,.22);}
+  .pl-seg button{flex:1;min-width:0;text-align:center;font-size:11px;padding:6px 1px;border:0;border-radius:999px;white-space:nowrap;color:var(--mut);background:none;cursor:pointer;}
+  .pl-seg button.on{background:var(--sel);color:var(--onfg);font-weight:600;box-shadow:inset 0 1px 0 var(--shine),0 0 0 .5px var(--selline),0 3px 8px rgba(0,0,0,.2);}
+  .pl-fest{margin-top:6px;padding:9px 1px;font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;}
+  .pl-mk{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:4px 4px 4px 13px;border-radius:999px;border:.5px solid var(--hl);background:none;cursor:pointer;
+    font-size:12px;font-weight:500;letter-spacing:.01em;text-align:left;}
+  .pl-mk i{display:grid;place-items:center;flex:none;border-radius:50%;width:28px;height:28px;background:var(--btn);color:var(--btnfg);box-shadow:inset 0 1px 0 rgba(255,255,255,.55);}
+  .pl-mk svg{width:14px;height:14px;stroke-width:2;}
+  .pl-h2{display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--acc);font-weight:600;margin:44px 8px 14px;}
+  .pl-h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hl),transparent);}
+  .pl-h2 span{order:2;font-size:11px;letter-spacing:.06em;text-transform:none;color:var(--mut);font-weight:500;}
+  .pl-h3{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc);font-weight:600;padding:20px 18px 4px;background:linear-gradient(90deg,transparent,var(--hl),transparent) top/100% 1px no-repeat;}
+  .pl-row{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:15px 18px;}
+  .pl-row+.pl-row::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,var(--hl),transparent);}
+  .pl-zeile{cursor:pointer;}
+  .pl-rt{min-width:0;}.pl-rt b{display:block;font-size:14.5px;font-weight:500;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pl-rt i{display:block;font-style:normal;font-size:12px;color:var(--mut);margin-top:2px;}
+  .pl-join{flex:none;font-size:12.5px;font-weight:600;padding:9px 17px;border:0;border-radius:999px;background:var(--btn);color:var(--btnfg)!important;white-space:nowrap;cursor:pointer;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 3px var(--halo),0 6px 14px rgba(0,0,0,.2);}
+  .pl-empty{padding:6px 18px 20px;font-size:12.5px;color:var(--mut);}
+  .pl-nat{display:flex;align-items:center;gap:12px;}
+  .pl-nat em{font-style:normal;font-weight:200;font-size:21px;width:16px;color:var(--acc);font-family:var(--disp);}
+  .pl-row u{text-decoration:none;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;margin-left:auto;}
+  .pl-wide{margin:0 0 12px;}.pl-wide button{font-size:13px;padding:8px;}
+  .pl-foot{display:flex;justify-content:center;gap:22px;margin-top:30px;}
+  .pl-foot button{position:relative;background:none;border:0;padding:6px 2px;cursor:pointer;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;}
+  .pl-foot b{position:absolute;top:-4px;right:-12px;min-width:16px;height:16px;border-radius:8px;padding:0 4px;background:#ef4444;color:#fff;font-size:10px;letter-spacing:0;line-height:16px;}
+  .pl-me,.pl-mk,.pl-join,.pl-seg button,.pl-foot button{transition:transform .12s ease-out;}
+  .pl-me:active,.pl-mk:active,.pl-join:active,.pl-seg button:active,.pl-foot button:active,.pl-zeile:active{transform:scale(.97);}
 </style>
 </head>
 <body>
@@ -1119,7 +1187,7 @@
   },20000);
 </script>
 
-<script src="js/i18n.js?v=134"></script>
+<script src="js/i18n.js?v=135"></script>
 <script src="js/game-logic.js"></script>
 <script src="js/bot.js?v=4"></script>
 <script src="js/ai.js?v=11"></script>
@@ -3968,7 +4036,12 @@ function App(){
   const[privateCode,setPrivateCode]=useState(null);
   const[lang,setLang]=useState(getInitialLang());
   const[showOptions,setShowOptions]=useState(false);
-  const[hxModiOffen,setHxModiOffen]=useState(false); // Spielmodi-Fenster der Startseite (SPIELEN)
+  // Startseite "Platin" (Web edel): Wahl je Modus-Kasten, neue 2v2/KH-Lobby direkt anlegen, Bestenliste-Reiter + Ranked-Liste (erst beim Antippen geladen)
+  const[plWahl,setPlWahl]=useState({duel:{tm:'classic-3',priv:0},race:{tm:'classic-3',priv:0},tv2:{priv:0},kh:{priv:0}});
+  const[tv2Neu,setTv2Neu]=useState(null);
+  const[khNeu,setKhNeu]=useState(null);
+  const[plLb,setPlLb]=useState('wl');
+  const[plRanked,setPlRanked]=useState(null);
   const[hxAppOffen,setHxAppOffen]=useState(false); // Fenster "Hol dir die App" (Karte im Menue oder 1x am Tag nach dem Spiel)
   const hxVorBildRef=useRef(null);
   const[showInbox,setShowInbox]=useState(false);
@@ -4162,7 +4235,7 @@ function App(){
   // ── Presence / Friends / Invite ──────────────────────────
   const[globalStats,setGlobalStats]=useState({online:0,inGame:0});
   const[wlAuto,setWlAuto]=useState(false); // true: Weltliga-Bildschirm startet die Suche sofort (Zeile in der Online-Liste)
-  const[wlTop,setWlTop]=useState([]); // Weltliga-Top-3 (Laendercodes) fuer den Menue-Knopf
+  const[wlTop,setWlTop]=useState([]); // Weltliga-Top-5 [Land, Punkte] fuer die Bestenliste der Startseite
   const[adminCfg,setAdminCfg]=useState(DEFAULT_ADMIN_CFG); // frueh deklariert: wird unten in useEffect-Deps genutzt (sonst Safari TDZ)
   useEffect(()=>{
     if(screen!=='menu'&&screen!=='online')return; // 'online': Zeile "Weltliga" oben in der Lobby-Liste zeigt, wer gerade sucht
@@ -4190,7 +4263,7 @@ function App(){
     wlHoleJson('/weltliga').then(function(d){
       if(weg||!d)return;
       var l=(d.lw&&d.lw.length)?d.lw:(d.le||[]);
-      setWlTop(l.slice(0,3).map(function(x){return x[0];}).filter(function(c){return !!wlFlagge(c,false);}));
+      setWlTop(l.filter(function(x){return !!wlFlagge(x[0],false);}).slice(0,5)); // [Land, Punkte] fuer die Bestenliste der Startseite
     });
     return()=>{weg=true;};
   },[screen,adminCfg.maintenance]);
@@ -4552,7 +4625,6 @@ function App(){
   S.current={pA,pB,walls,barrLeft,turn,winner,moveHist,gameMode,lobbyId,onlineRole,rematchA,rematchB,rematchDeclined,oppLeft,gameNum,chaosItem,goldenWalls,hammers,hammerHeld,hammerUsed,hammerMode,chaosMode,dropMode,gaveUp,gameTimeMode,isRanked,rankedMode,rankedMyRating,rankedOppRating,rankedOppKey,playerNames,selectedMap,duelSize,screen,bugOpen,repOpen,repSrc,wlLands};
   // Clip-Modus (nur Admin): im Menue faellt er weg; am Ende zeigt das lokale Spiel das Weltliga-Ergebnis des Siegers (nur Anzeige, bucht nichts)
   useEffect(()=>{if(screen==='menu')clipLandsRef.current=null;},[screen]);
-  useEffect(()=>{if(screen!=='menu')setHxModiOffen(false);},[screen]);
   useEffect(()=>{if((winner==='A'||winner==='B')&&gameMode!=='online'&&clipLandsRef.current)setWlErgebnis({ok:true,land:clipLandsRef.current[winner==='A'?0:1]});},[winner]);
   // UI-Testhaken (?uitest=ban|warn): rein lokale Dummy-Overlays fuer Design-Sichtung, keine Datenwege
   useEffect(()=>{
@@ -6110,7 +6182,7 @@ function App(){
 
   // ── WS-Lobby-Liste: 4s-Poll ueber WebSocket (Traffic praktisch kostenlos) ──
   useEffect(()=>{
-    if(!WS_ENABLED||screen!=='online')return;
+    if(!WS_ENABLED||(screen!=='online'&&screen!=='menu'))return; // Startseite "Platin" zeigt die Lobbys selbst
     setLobbyList([]);
     // mode 'alle': 1v1- UND 2v2-Lobbys in einer Liste (Tunay 2026-10-05); 2v2-Eintraege kommen als {code,name,count,mode:'2v2',age} ohne settings.
     // Ein aelterer Server kennt 'alle' nicht und liefert nur 1v1.
@@ -6125,6 +6197,20 @@ function App(){
     },wsLobbyTrampRef.current,'komplett');
     return function(){WSNET.stopBrowse();};
   },[screen]);
+
+  // Bestenliste "Ranked" der Startseite: erst beim Antippen des Reiters, einmal je Menue-Besuch vom Server-RAM-Cache (/leaderboard, kein Firebase-Read)
+  useEffect(()=>{
+    if(screen!=='menu'||plLb!=='rk'||plRanked)return;
+    let weg=false;
+    fetch(WW_URL.replace('wss://','https://').replace('ws://','http://')+'/leaderboard').then(function(r){return r.json();}).then(function(d){
+      if(weg)return;
+      var l=Object.keys(d||{}).map(function(k){var e=d[k];return {k:k,name:e.name||'?',land:e.land||null,r:(e.duel&&e.duel.rating)||0};}).filter(function(e){return e.r>0;});
+      l.sort(function(a,b){return b.r-a.r;});
+      setPlRanked(l.slice(0,5));
+    }).catch(function(){if(!weg)setPlRanked([]);});
+    return function(){weg=true;};
+  },[screen,plLb,plRanked]);
+  useEffect(()=>{if(screen!=='menu')setPlRanked(null);},[screen]);
 
   // ── Wartescreen-Poll (nur Host: Gast-Beitritt erkennen) ──
   useEffect(()=>{
@@ -6256,12 +6342,14 @@ function App(){
   },[gameMode,lobbyId]);
 
   // ── Create lobby ──
-  const createLobby=async(isPrivate)=>{
+  // ov (Startseite "Platin"): {map,tm} aus dem Modus-Kasten, ohne Sondermodi (Vorgabe: kein Chaos, Hammer, Zufalls-Waende)
+  const createLobby=async(isPrivate,ov)=>{
     setFlash('');setOppOffline(false);
     if(WS_ENABLED){
       // WS-Modus: Raum auf dem Server, Code = Raum-ID (privat kurz, oeffentlich lang)
       const id=isPrivate?randId(4):randId(6);
-      WSNET.openLobby(id,{map:selectedMap,size:duelSize,barr:gameBarr,tm:gameTimeMode,ch:chaosMode?1:0,dp:dropMode,hm:hammerMode?1:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0},{name:getDisplayName(account),akey:account?account.key:null},wsLobbyTrampRef.current);
+      WSNET.openLobby(id,ov?{map:ov.map,size:duelSize,barr:gameBarr,tm:ov.tm,ch:0,dp:false,hm:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0}
+        :{map:selectedMap,size:duelSize,barr:gameBarr,tm:gameTimeMode,ch:chaosMode?1:0,dp:dropMode,hm:hammerMode?1:0,hd:hammerDrops,fb:0,priv:isPrivate?1:0},{name:getDisplayName(account),akey:account?account.key:null},wsLobbyTrampRef.current);
       setLobbyId(id);setOnlineRole('A');
       setPrivateCode(isPrivate?id:null);
       setScreen('waiting');
@@ -6876,10 +6964,10 @@ function App(){
   }
 
   // ── 2v2 (Beta) Mount ──
-  if(screen==='twovtwo')return <TwoVTwo t={t} darkMode={darkMode} account={account} joinCode={tv2JoinCode} resume={tv2Resume} onJoinCodeUsed={()=>setTv2JoinCode(null)} onRecordResult={(won)=>{const acc=accRef.current;if(!acc)return;const ns=applyMatchResult(acc.stats||freshAccountStats(),won,'2v2');const na={...acc,stats:ns};setAccount(na);saveAccountProfile(acc.key,{stats:ns});}} onExit={()=>{setTv2JoinCode(null);setTv2Resume(false);setNavDir('back');setScreen('menu');}}/>;
+  if(screen==='twovtwo')return <TwoVTwo t={t} darkMode={darkMode} account={account} joinCode={tv2JoinCode} resume={tv2Resume} neu={tv2Neu} onNeuUsed={()=>setTv2Neu(null)} onJoinCodeUsed={()=>setTv2JoinCode(null)} onRecordResult={(won)=>{const acc=accRef.current;if(!acc)return;const ns=applyMatchResult(acc.stats||freshAccountStats(),won,'2v2');const na={...acc,stats:ns};setAccount(na);saveAccountProfile(acc.key,{stats:ns});}} onExit={()=>{setTv2JoinCode(null);setTv2Resume(false);setNavDir('back');setScreen('menu');}}/>;
 
   // ── King of the Hill (4 Spieler) Mount ──
-  if(screen==='kinghill')return <KingHill t={t} darkMode={darkMode} account={account} joinCode={khJoinCode} resume={khResume} onJoinCodeUsed={()=>setKhJoinCode(null)} onExit={()=>{setKhJoinCode(null);setKhResume(false);setNavDir('back');setScreen('menu');}}/>;
+  if(screen==='kinghill')return <KingHill t={t} darkMode={darkMode} account={account} joinCode={khJoinCode} resume={khResume} neu={khNeu} onNeuUsed={()=>setKhNeu(null)} onJoinCodeUsed={()=>setKhJoinCode(null)} onExit={()=>{setKhJoinCode(null);setKhResume(false);setNavDir('back');setScreen('menu');}}/>;
 
   // ── MENU ──────────────────────────────────────────────────
   if(screen==='menu'){
@@ -6922,27 +7010,72 @@ function App(){
         </div>
       );
     }
-    // Aktuellen Modus formatieren
-    const modeLabel=gameTimeMode==='none'?t('noTimer')
-      :gameTimeMode==='classic-3'?'3 '+t('minLabel')
-      :gameTimeMode==='classic-5'?'5 '+t('minLabel')
-      :gameTimeMode==='classic-8'?'8 '+t('minLabel')
-      :gameTimeMode==='blitz-5'?'5'+t('secLabel')+' '+t('perTurn')
-      :gameTimeMode==='blitz-8'?'8'+t('secLabel')+' '+t('perTurn')
-      :gameTimeMode==='blitz-10'?'10'+t('secLabel')+' '+t('perTurn')
-      :t('noTimer');
-    // Handy mit Werbung: oben statt Logo + Schriftzug ein Werbeplatz (js/werbung.js)
+    // Startseite "B edel 1 Platin" (Tunay 2026-12-14, Muster docs/superpowers/specs/2026-12-14-web-edel-muster.html)
+    // Handy mit Werbung: Werbeplatz ueber dem Titel (js/werbung.js)
     const kopfWerbung=!!(window.WWWerbung&&WWWerbung.kopfAktiv(adminCfg,cookieConsent==='all'));
-    // Menue-Brett (Zierde, 9x9) und Kurzwerte fuer die Profil-Platte
-    const hxFelder=[];
-    for(let hxI=0;hxI<81;hxI++)hxFelder.push(<i key={hxI} className={(Math.floor(hxI/9)+hxI%9)%2?'hx-d':''}/>);
-    const hxRang=account&&account.stats&&account.stats.ranked&&account.stats.ranked.duel&&account.stats.ranked.duel.rating;
-    const hxZuModi=function(){setHxModiOffen(true);};
+    const plSetze=function(k,f,v){setPlWahl(function(w){var n={...w};n[k]={...w[k]};n[k][f]=v;return n;});};
+    const plZehn=feat('blitz')&&feat('blitzTime10');
+    const plErstellen=function(k){
+      var w=plWahl[k];
+      if(k==='tv2'){setTv2Resume(false);setTv2JoinCode(null);setTv2Neu({priv:w.priv});setNavDir('fwd');setScreen('twovtwo');return;}
+      if(k==='kh'){setKhResume(false);setKhJoinCode(null);setKhNeu({priv:w.priv});setNavDir('fwd');setScreen('kinghill');return;}
+      var map=k==='duel'?'duel':'classic';var tm=plZehn?w.tm:'classic-3';
+      setSelectedMap(map);setGameTimeMode(tm);setChaosMode(false);setHammerMode(false);setDropMode(false);
+      createLobby(!!w.priv,{map:map,tm:tm});
+    };
+    const plZeit=function(tm){return tm==='blitz-10'?t('plZehnS'):tm&&tm.indexOf('classic-')===0?(tm.slice(8)+' '+t('minLabel')):tm&&tm.indexOf('blitz-')===0?(tm.slice(6)+' '+t('secLabel')+' / '+t('plZug')):t('noTimer');};
+    const plPfeil=<i><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></i>;
+    const plKasten=function(k,titel,icon,fest){
+      var w=plWahl[k];
+      if(!fest&&!plZehn)fest='3 '+t('minLabel');
+      return(
+        <div key={k} className="pl-shell"><div className="pl-core pl-mode" data-pl-modus={k}>
+          <div className="pl-ring"><i>{icon}</i></div>
+          <div className="pl-mt">{titel}</div>
+          {fest?<div className="pl-fest">{fest}</div>:(
+            <div className="pl-seg">
+              <button data-pl="tm-classic-3" className={w.tm==='classic-3'?'on':''} onClick={()=>plSetze(k,'tm','classic-3')}>{'3 '+t('minLabel')}</button>
+              <button data-pl="tm-blitz-10" className={w.tm==='blitz-10'?'on':''} onClick={()=>plSetze(k,'tm','blitz-10')}>{t('plZehnS')}</button>
+            </div>
+          )}
+          <div className="pl-seg">
+            <button data-pl="priv-0" className={w.priv?'':'on'} onClick={()=>plSetze(k,'priv',0)}>{t('plOeff')}</button>
+            <button data-pl="priv-1" className={w.priv?'on':''} onClick={()=>plSetze(k,'priv',1)}>{t('plPriv')}</button>
+          </div>
+          <button className="pl-mk" data-e2e={'pl-neu-'+k} onClick={()=>plErstellen(k)}>{t('createLobby')}{plPfeil}</button>
+        </div></div>
+      );
+    };
+    // Lobbys vom Server (WS-Browse, kein Firebase); 2v2 und King of the Hill nur, wenn der Modus an ist
+    const plLobbys=lobbyList.filter(function(l){return (!l.tv2||feat('twovtwo'))&&(!l.kh||khAn);});
+    const pl1=plLobbys.filter(function(l){return !l.tv2&&!l.kh;});
+    const plT=plLobbys.filter(function(l){return l.tv2;});
+    const plK=plLobbys.filter(function(l){return l.kh;});
+    const plBeitreten=function(l){
+      if(l.kh){setKhResume(false);setKhJoinCode(l.id);setNavDir('fwd');setScreen('kinghill');return;}
+      if(l.tv2){setTv2Resume(false);setTv2JoinCode(l.id);setNavDir('fwd');setScreen('twovtwo');return;}
+      joinLobby(l.id);
+    };
+    const plZeile=function(l){
+      var sub=(l.tv2||l.kh)?(l.count+' / 4'):((l.map==='duel'?t('duel'):t('classic'))+' · '+plZeit(l.tm));
+      return(
+        <div key={l.id} data-e2e={'lobby-'+l.id} className="pl-row pl-zeile" onClick={()=>plBeitreten(l)}>
+          <div className="pl-rt"><b>{l.hostName||t('lobby')+' '+l.id.slice(0,4).toUpperCase()}</b><i>{sub}</i></div>
+          <span className="pl-join">{t('join')}</span>
+        </div>
+      );
+    };
+    const plGruppe=function(titel,liste,e2e){
+      return(
+        <div data-e2e={e2e}>
+          <div className="pl-h3">{titel}</div>
+          {liste.length?liste.map(plZeile):<div className="pl-empty">{t('plKeine')}</div>}
+        </div>
+      );
+    };
     return(
-    <div className="hx-page" style={{...sPage,position:'relative',zIndex:1,paddingTop:0,paddingLeft:0,paddingRight:0,fontFamily:'var(--hx-f)',
-      paddingBottom:'calc(84px + env(safe-area-inset-bottom, 0px))',
-      animation:navDir==='back'?'slide-in-left 0.32s cubic-bezier(0.25,1,0.5,1) backwards':'none'}}>
-      <div className="hx-bg"/>
+    <div className={'pl '+(darkMode?'dark':'light')} data-e2e="startseite" style={{height:'calc(100dvh - var(--ww-werbung-unten, 0px))',overflowY:'auto',overflowX:'hidden',WebkitOverflowScrolling:'touch',touchAction:'pan-y'}}>
+      <div className="pl-bg"/>
       {adminCfg.announce&&(adminCfg.announceUntil===0||Date.now()<adminCfg.announceUntil)?(
         <div style={{position:'fixed',top:'calc(env(safe-area-inset-top) + 62px)',
           left:0,right:0,display:'flex',justifyContent:'center',
@@ -6962,159 +7095,86 @@ function App(){
           </div>
         </div>
       ):null}
-      {/* Erster Bildschirm: Aufbau wie die App (Profil, Logo, Brett, Modus, Spielen) */}
-      <div className="hx-hero">
-        <div className="hx-top">
-          <button className="hx-plate hx-prof hx-press" onClick={()=>{setNavDir('fwd');setScreen(account?'profile':'auth');}}>
-            <span className="hx-ava" style={{background:account?account.color:'#8fa3cf'}}>
-              {account?account.name.slice(0,1).toUpperCase():<PeopleIcon size={18} color="#fff"/>}
-            </span>
-            <span style={{minWidth:0}}>
-              <b>{account?account.name:t('guest')}</b>
-              <small>{account?(hxRang?('Ranked '+hxRang):t('profile')):t('login')}</small>
-            </span>
-            {account&&xp!==null&&xpSystemOn&&<LevelBadge level={levelAusXp(xp)} size='sm'/>}
-          </button>
-          <span style={{flex:1}}/>
-          <button className="hx-rnd" onClick={()=>{setOptionsTab('main');setShowOptions(true);}}>
-            <GearIcon size={22} color="currentColor"/>
-            <span className="hx-sr">{t('options')}</span>
-          </button>
-        </div>
-        <div className="hx-plate hx-dt-only hx-dthero"><div className="hx-dtt">{t('hxDtTitel')}</div><div className="hx-dts">{t('hxDtText')}</div></div>
-        {/* Android-Test-Hinweis (Tunay 2026-11-10): nur Browser, alle Geraete, fest ohne Schliessen */}
-        <a href="https://www.instagram.com/hupsy.app/" target="_blank" rel="noopener noreferrer" className="hx-hint">
-          <MegaphoneIcon size={16} color="#fff"/>
-          <span>{t('androidTestHinweis')} <b style={{whiteSpace:'nowrap'}}>@hupsy.app {'›'}</b></span>
-        </a>
-        {/* Karte "Hol dir die App": oeffnet das Fenster; ersetzt nach dem Store-Start den Android-Test-Hinweis */}
-        <button data-e2e="apphinweis-karte" className="hx-plate hx-press hx-appk" onClick={()=>setHxAppOffen(true)}>
-          <img src="hupsy-app.jpg" alt="" width={34} height={34}/>
-          <span><b>{t('hxAppKarte')}</b><small>{t('hxAppKarteText')}</small></span>
-          <span className="hx-chev">{'›'}</span>
-        </button>
-        <div className="hx-logo">
-          {kopfWerbung?(
-            <div ref={function(el){if(el&&window.WWWerbung)WWWerbung.kopf(el);}} style={{width:320,maxWidth:'100%',height:100,margin:'0 auto 4px'}}/>
-          ):(<>
-            <div><span className="hx-wort" data-t="HUPSY">HUPSY</span></div>
-            <span className="hx-unter hx-on">Wall Race</span>
-          </>)}
-          {globalStats.online>0&&adminCfg.features.showPresence&&(
-            <div className="hx-pille">
-              <span style={{display:'flex',alignItems:'center',gap:5,color:'#7dffa8'}}>
-                <span style={{width:7,height:7,borderRadius:'50%',background:'#22c55e',display:'inline-block'}}/>
-                {globalStats.online} online
-              </span>
-              {globalStats.inGame>0&&adminCfg.features.showInGame&&(
-                <span style={{display:'inline-flex',alignItems:'center',gap:4}}><GamepadIcon size={12} color="#fff"/> {globalStats.inGame} {t('friends_inGame')||'in einer Runde'}</span>
-              )}
-            </div>
+      <div className="pl-scr">
+        {/* Store-Links: App Store links, Google Play rechts ("bald", solange Wall Race dort nicht oeffentlich ist) */}
+        <div className="pl-stores">
+          <a href={HX_STORES.ios.url||'https://apps.apple.com/app/id6828859992'} target="_blank" rel="noopener noreferrer" data-e2e="pl-appstore"><img src="appstore.svg" alt="App Store" width={120} height={42}/></a>
+          {HX_STORES.android.url?(
+            <a href={HX_STORES.android.url} target="_blank" rel="noopener noreferrer"><div className="pl-and"><small>ANDROID</small><span>Google Play</span></div></a>
+          ):(
+            <div className="pl-and"><small>ANDROID</small><span>{t('plBald')}</span></div>
           )}
         </div>
-        <div className="hx-stage">
-          <button className="hx-side hx-s2" onClick={openTutorial}>
-            <span className="hx-rnd"><BookIcon size={20} color="currentColor"/></span>
-            <span className="hx-on">{t('hxHelp')}</span>
+        <div className="pl-hint">{t('plWeniger')}</div>
+        <div className="pl-top">
+          <a href="https://hupsy.app" target="_blank" rel="noopener noreferrer">{'hupsy.app ↗'}</a>
+          <button className="pl-me" data-e2e="pl-profil" aria-label={account?t('profile'):t('login')} onClick={()=>{setNavDir('fwd');setScreen(account?'profile':'auth');}}>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>
           </button>
-          <button className="hx-side hx-s3" onClick={()=>setShowInbox(true)}>
-            <span className="hx-rnd">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/>
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                <path d="M19 16v6"/><path d="M16 19h6"/>
-              </svg>
-              {unreadCount>0&&<span className="hx-bdg">{unreadCount>9?'9+':unreadCount}</span>}
-            </span>
-            <span className="hx-on">{t('hxPost')}</span>
-          </button>
-          <div className="hx-dio"><div className="hx-brett"><div className="hx-cells">
-            {hxFelder}
-            <span className="hx-pc hx-rot" style={{'--x':4,'--y':0}}/>
-            <span className="hx-pc hx-blau" style={{'--x':4,'--y':8}}/>
-            <span className="hx-wl hx-wh hx-blau" style={{'--x':3,'--y':6}}/>
-            <span className="hx-wl hx-wv hx-rot" style={{'--x':6,'--y':2}}/>
-          </div></div></div>
         </div>
-        {/* Modus-Platte: oeffnet die Modus-Einstellungen */}
-        <button onClick={()=>{setNavDir('fwd');setScreen('modeConfig');}} className="hx-plate hx-mode hx-press">
-          <span className="hx-mode-i" style={{background:selectedMap==='duel'?'#8b5cf6':'#3b82f6'}}><MazeIcon size={20}/></span>
-          <span className="hx-mode-t">
-            <span>{t('modeLabel')}</span>
-            <b>{selectedMap==='duel'?t('duel'):t('classic')}</b>
-            <small>{modeLabel}{' · '}{gameBarr} {t('barricadesLabel').toLowerCase()}</small>
-          </span>
-          <span className="hx-chev">{'›'}</span>
-        </button>
-        <button className="hx-btn" onClick={hxZuModi}><span className="hx-face">{t('hxPlay')}</span></button>
-      </div>
-      {/* Spielmodi als Fenster (wie in der App): SPIELEN fahren es von unten hoch, Eintraege, Reihenfolge und Aktionen wie bisher */}
-      <div id="hx-modi" className={"hx-sheetw"+(hxModiOffen?" hx-offen":"")} role="dialog" aria-modal="true" aria-label={t('gameModes')}>
-        <div className="hx-scrim" onClick={()=>setHxModiOffen(false)}/>
-        <div className="hx-sheet">
-          <div className="hx-grip"/>
-          <div className="hx-sheet-k">
-            <div className="hx-h">{t('gameModes')}</div>
-            <button className="hx-rnd hx-zu" onClick={()=>setHxModiOffen(false)} aria-label={t('tutBack')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
-            </button>
-          </div>
-          <div className="hx-sheet-l">
-        {/* Menue-Reihenfolge (Tunay 2026-09-26, King of the Hill + Ranked umgestellt 2026-10-16): Weltliga (groesser, Flaggen-Mosaik), King of the Hill (orange), Online (lila), Ranked (gelb), Bot (grau), Freunde, danach 2v2 + Lokal */}
-        {feat('online')&&(
-          <button data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}} className="mi-btn" style={{
-            width:'100%',minHeight:116,padding:0,marginBottom:4,position:'relative',overflow:'hidden',
-            background:'#0f172a',border:'3px solid var(--hx-line)',borderRadius:20,cursor:'pointer',
-            boxShadow:'0 5px 0 var(--hx-line),0 14px 18px -8px var(--hx-sh)',
-            fontFamily:'inherit',textAlign:'left'}}>
-            <div aria-hidden="true" style={{position:'absolute',inset:0,display:'grid',gridTemplateColumns:'repeat(8,1fr)',gridTemplateRows:'repeat(4,1fr)',gap:2,padding:2}}>
-              {WL_MOSAIK.map(function(c){return <img key={c} src={'flags/4x3/'+c+'.svg'} alt="" draggable="false" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:3,display:'block'}}/>;})}
+        {kopfWerbung&&<div ref={function(el){if(el&&window.WWWerbung)WWWerbung.kopf(el);}} style={{width:320,maxWidth:'100%',height:100,margin:'14px auto 0'}}/>}
+        <div className="pl-head"><small>Hupsy</small><h1 className="pl-h1">Wall Race</h1></div>
+        <div className="pl-modes">
+          {feat('online')&&feat('duel')&&plKasten('duel',t('duel'),<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><circle cx="12" cy="19" r="2.6"/><path d="M5 12h14"/></svg>)}
+          {feat('online')&&feat('race')&&plKasten('race',t('classic'),<svg viewBox="0 0 24 24"><path d="M4 20V4M4 5h10l-2 3.5L14 12H4"/><path d="M14 19h6m-3-3 3 3-3 3"/></svg>)}
+          {feat('twovtwo')&&plKasten('tv2','2 vs 2',<svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.4"/><circle cx="6" cy="17" r="2.4"/><circle cx="18" cy="7" r="2.4" fill="currentColor"/><circle cx="18" cy="17" r="2.4" fill="currentColor"/><path d="M12 4v16"/></svg>,'30 '+t('secLabel')+' / '+t('plZug'))}
+          {khAn&&plKasten('kh',t('khTitle'),<svg viewBox="0 0 24 24"><path d="M4 18h16M5 15 3.5 6.5 8.5 10 12 4.5 15.5 10l5-3.5L19 15z"/></svg>,'5 '+t('minLabel'))}
+        </div>
+        <div className="pl-h2">{t('plLobbys')}{globalStats.online>0&&adminCfg.features.showPresence?<span>{globalStats.online+' online'}</span>:null}</div>
+        <div className="pl-shell"><div className="pl-core" data-e2e="pl-lobbys">
+          {feat('online')&&(
+            <div className="pl-row pl-zeile" data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
+              <div className="pl-rt"><b>{t('wl_titel')}</b><i>{wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}</i></div>
+              <span className="pl-join">{t('hxPlay')}</span>
             </div>
-            <div style={{position:'absolute',inset:0,background:'linear-gradient(90deg,rgba(15,23,42,0.9) 0%,rgba(15,23,42,0.66) 58%,rgba(15,23,42,0.38) 100%)'}}/>
-            <div style={{position:'relative',display:'flex',alignItems:'center',gap:13,padding:'16px',minHeight:116,boxSizing:'border-box'}}>
-              <div style={{width:46,height:46,borderRadius:14,background:'linear-gradient(135deg,#16a34a,#22c55e)',
-                display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                <GlobeIcon size={22} color="#fff"/>
-              </div>
-              <div style={{flex:1,minWidth:0}}>
-                <div style={{fontSize:19,fontWeight:900,color:'#fff',letterSpacing:-0.4,lineHeight:1.1}}>{t('wl_titel')}</div>
-                <div style={{fontSize:11,fontWeight:700,color:'rgba(255,255,255,0.82)',marginTop:4}}>
-                  {wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}
-                </div>
-                {wlTop.length?<div data-wl="top" style={{display:'inline-flex',alignItems:'center',gap:10,marginTop:8,padding:'5px 9px',borderRadius:12,background:'rgba(15,23,42,0.82)',boxShadow:'0 0 0 1px rgba(255,255,255,0.14)'}}>
-                  {wlTop.map(function(c,i){return <span key={c} data-wl-top={c} style={{display:'inline-flex',alignItems:'center',gap:5}}>
-                    <span style={{width:18,height:18,borderRadius:'50%',background:['#facc15','#cbd5e1','#d97706'][i],color:'#1f2937',
-                      fontSize:11,fontWeight:900,display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>{i+1}</span>
-                    <span style={{display:'inline-flex',borderRadius:3,boxShadow:'0 0 0 1.5px rgba(255,255,255,0.85)'}}><WlFlagge land={c} h={20}/></span>
-                  </span>;})}
-                </div>:null}
-              </div>
-              <span style={{fontSize:18,color:'rgba(255,255,255,0.75)',fontWeight:700}}>{'›'}</span>
+          )}
+          {feat('ranked')&&(
+            <div className="pl-row pl-zeile" data-e2e="pl-ranked" onClick={()=>{setNavDir('fwd');setScreen('ranked');}}>
+              <div className="pl-rt"><b>{'Ranked'}</b><i>{t('rankedMenuDesc')}</i></div>
+              <span className="pl-join">{t('hxPlay')}</span>
             </div>
-          </button>
-        )}
-        {khAn&&<MenuFarbe bg="#f97316" icon={<CrownIcon size={19} color="#fff"/>}
-          title={t('khTitle')} desc={t('khMenuShort')}
-          onClick={()=>{setKhResume(false);setKhJoinCode(null);setNavDir('fwd');setScreen('kinghill');}}/>}
-        {feat('online')&&<MenuFarbe bg="#8b5cf6" icon={<GlobeIcon size={19} color="#fff"/>}
-          title={t('playOnline')||'Online'} desc={serverOnline?t('createLobby'):t('serverFull')}
-          onClick={()=>{setNavDir('fwd');setLobbyCfgPrivate(false);setLobbyCfgMode('classic');setFlash('');setScreen('online');}}/>}
-        {feat('ranked')&&<MenuFarbe bg="#facc15" tx="#422006" icon={<SwordsIcon size={19} color="#422006"/>}
-          title={'Ranked'} desc={t('rankedMenuDesc')}
-          right={account&&account.stats&&account.stats.ranked?<RankedWert r={(account.stats.ranked.duel&&account.stats.ranked.duel.rating)||1000}/>:null}
-          onClick={()=>{setNavDir('fwd');setScreen('ranked');}}/>}
-        {feat('bots')&&<MenuFarbe bg="#64748b" icon={<BotIcon size={19}/>}
-          title={t('vsBot')} desc={t('vsBotDesc')}
-          onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}/>}
-        {feat('friend')&&<MenuItem hx
-          icon={<PeopleIcon size={19} color="#fff"/>} iconBg="linear-gradient(135deg,#8b5cf6,#7c3aed)"
-          title={t('friendPlay')} desc={t('friendDesc')}
-          onClick={()=>{setNavDir('fwd');setScreen('friendPlay');}}/>}
-        {feat('twovtwo')&&<MenuItem hx
-          icon={<PeopleIcon size={19} color="#fff"/>} iconBg="linear-gradient(135deg,#ef4444,#8b5cf6)"
-          title={'2 vs 2'} desc={t('teamModeDesc')}
-          onClick={()=>{setTv2Resume(false);setNavDir('fwd');setScreen('twovtwo');}}/>}
-          </div>
+          )}
+          {feat('bots')&&(
+            <div className="pl-row pl-zeile" data-e2e="pl-bots" onClick={()=>{setNavDir('fwd');setScreen('difficulty');}}>
+              <div className="pl-rt"><b>{t('vsBot')}</b><i>{t('vsBotDesc')}</i></div>
+              <span className="pl-join">{t('hxPlay')}</span>
+            </div>
+          )}
+          {feat('online')&&plGruppe(t('duel')+' & '+t('classic'),pl1,'pl-liste-1v1')}
+          {feat('twovtwo')&&plGruppe('2 vs 2',plT,'pl-liste-2v2')}
+          {khAn&&plGruppe(t('khTitle'),plK,'pl-liste-kh')}
+        </div></div>
+        <div className="pl-h2">{t('plBestenliste')}</div>
+        <div className="pl-seg pl-wide">
+          <button className={plLb==='wl'?'on':''} onClick={()=>setPlLb('wl')}>{t('wl_titel')}</button>
+          <button className={plLb==='rk'?'on':''} onClick={()=>setPlLb('rk')}>{'Ranked'}</button>
+        </div>
+        <div className="pl-shell"><div className="pl-core" data-e2e={'pl-beste-'+plLb}>
+          {plLb==='wl'?(
+            wlTop.length?(
+              <div data-wl="top">
+                {wlTop.map(function(x,i){return(
+                  <div key={x[0]} data-wl-top={x[0]} className="pl-row pl-zeile" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
+                    <div className="pl-rt pl-nat"><em>{i+1}</em><WlFlagge land={x[0]} h={16}/><b>{wlLandName(x[0],lang)}</b></div><u>{x[1].toLocaleString(lang)}</u>
+                  </div>
+                );})}
+              </div>
+            ):<div className="pl-empty" style={{paddingTop:18}}>{t('plKeineWertung')}</div>
+          ):(
+            plRanked===null?<div className="pl-empty" style={{paddingTop:18}}>{t('loading')}</div>
+            :plRanked.length?plRanked.map(function(e,i){return(
+              <div key={e.k} className="pl-row pl-zeile" onClick={()=>{setNavDir('fwd');setScreen('leaderboard');}}>
+                <div className="pl-rt pl-nat"><em>{i+1}</em>{e.land?<WlFlagge land={e.land} h={16}/>:null}<b>{e.name}</b></div><u>{e.r}</u>
+              </div>
+            );})
+            :<div className="pl-empty" style={{paddingTop:18}}>{t('plKeineWertung')}</div>
+          )}
+        </div></div>
+        {/* Hilfe, Post, Einstellungen: leise Text-Links unten (nicht im Muster, Tunay entscheidet) */}
+        <div className="pl-foot">
+          <button data-e2e="pl-hilfe" onClick={openTutorial}>{t('hxHelp')}</button>
+          <button data-e2e="pl-post" onClick={()=>setShowInbox(true)}>{t('hxPost')}{unreadCount>0&&<b>{unreadCount>9?'9+':unreadCount}</b>}</button>
+          <button data-e2e="pl-optionen" onClick={()=>{setOptionsTab('main');setShowOptions(true);}}>{t('options')}</button>
         </div>
       </div>
       {showOptions&&(
@@ -7521,38 +7581,6 @@ function App(){
           </div>
         </div>
       </div>
-      {/* Leiste unten: Rangliste, Home, Profil. Einstellungen liegen auf dem Zahnrad oben rechts */}
-      <div className="hx-nav">
-        {/* Rechner (ab 1100 px): Seitenleiste links; Marke und die Eintraege Freunde/Post/Hilfe/Optionen gibt es nur dort, Handler wie die Knoepfe der Startseite */}
-        <div className="hx-dt-only hx-dtbrand"><span className="hx-wort" data-t="HUPSY">HUPSY</span><span className="hx-on">Wall Race</span></div>
-        <button className="hx-tab hx-t-rang" onClick={()=>{setNavDir('fwd');setScreen('leaderboard');}}>
-          <TrophySmIcon size={22} color="currentColor"/>
-          <span>{t('leaderboardTitle')}</span>
-        </button>
-        <button className="hx-tab hx-an hx-t-home">
-          <HomeIcon size={22} color="currentColor"/>
-          <span>{'Home'}</span>
-        </button>
-        <button className="hx-tab hx-t-prof" onClick={()=>{setNavDir('fwd');setScreen(account?'profile':'auth');}}>
-          <PeopleIcon size={22} color="currentColor"/>
-          <span>{t('profile')}</span>
-        </button>
-        
-        <button className="hx-tab hx-dt-only hx-t-post" onClick={()=>setShowInbox(true)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="M19 16v6"/><path d="M16 19h6"/></svg>
-          <span>{t('hxPost')}</span>
-          {unreadCount>0&&<span className="hx-bdg hx-bdg-in">{unreadCount>9?'9+':unreadCount}</span>}
-        </button>
-        <button className="hx-tab hx-dt-only hx-t-hilfe" onClick={openTutorial}>
-          <BookIcon size={22} color="currentColor"/>
-          <span>{t('hxHelp')}</span>
-        </button>
-        <button className="hx-tab hx-dt-only hx-t-opt" onClick={()=>{setOptionsTab('main');setShowOptions(true);}}>
-          <GearIcon size={22} color="currentColor"/>
-          <span>{t('options')}</span>
-        </button>
-      </div>
-
       {/* Cookie Banner */}
       {!cookieConsent&&(
         <div style={{position:'fixed',bottom:0,left:0,right:0,zIndex:3000,padding:'0 0 calc(env(safe-area-inset-bottom) + 0px) 0'}}>
@@ -10867,7 +10895,7 @@ const backChevron={position:'fixed',left:'calc(10px + env(safe-area-inset-left, 
   boxShadow:'0 3px 0 var(--hx-line)',fontFamily:'var(--hx-f)'};
 
 // ── 2v2 (Beta) – eigenständige Komponente mit Online-Lobby ──
-function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUsed,resume}){
+function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed}){
   const[wallBarPos]=React.useState(function(){try{return localStorage.getItem('ww_wallbarpos')||'bottom';}catch(e){return 'bottom';}});
   const[sub,setSub]=React.useState('config');
   const[tokens,setTokens]=React.useState({A1:{r:ROWS2-1,c:3},A2:{r:ROWS2-1,c:5},B1:{r:0,c:3},B2:{r:0,c:5}});
@@ -11004,11 +11032,11 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
   };
 
   // ── Online: Lobby erstellen ──
-  const createLobby=async()=>{
+  const createLobby=async(priv)=>{
     if(useWS){
       setLobbyLoading(true);setJoinError('');wsResetStates();
       setIsOnline(true);wsActiveRef.current=true;
-      WSNET.openLobby(randId(4),{mode:'2v2'},wsMeta(),wsTrampRef.current);
+      WSNET.openLobby(randId(4),priv?{mode:'2v2',priv:1}:{mode:'2v2'},wsMeta(),wsTrampRef.current);
       return;
     }
     setLobbyLoading(true);setJoinError('');
@@ -11059,6 +11087,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
 
   // Aus der normalen Lobby-Liste (2v2-Eintrag angetippt): einmalig direkt mit dem Code beitreten
   React.useEffect(()=>{
+    if(neu&&!joinCode){if(onNeuUsed)onNeuUsed();setSub('online');createLobby(neu.priv);return;} // Startseite: Lobby direkt anlegen
     if(!joinCode)return;
     if(onJoinCodeUsed)onJoinCodeUsed();
     setSub('online');
@@ -11720,7 +11749,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
           {/* Erstellen */}
           <div style={{background:'var(--card)',borderRadius:16,padding:'18px 16px',border:'1.5px solid var(--border)',marginBottom:14,boxShadow:'var(--shadow-soft)'}}>
             <div style={{fontSize:10,fontWeight:700,color:'var(--subtle)',letterSpacing:1.5,marginBottom:10}}>{t('tv2CreateNew')}</div>
-            <button onClick={createLobby} disabled={lobbyLoading} style={{width:'100%',padding:'13px',
+            <button onClick={()=>createLobby(0)} disabled={lobbyLoading} style={{width:'100%',padding:'13px',
               background:lobbyLoading?'var(--border)':'#3b82f6',color:lobbyLoading?'var(--subtle)':'white',
               border:'none',borderRadius:10,cursor:lobbyLoading?'not-allowed':'pointer',
               fontWeight:800,fontSize:14,fontFamily:'system-ui,-apple-system,sans-serif',
@@ -12309,7 +12338,7 @@ function khWallOk(key,walls,tokens,out,R,C,m){
   return true;
 }
 function khFmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);}
-function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
+function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,onNeuUsed}){
   const[sub,setSub]=React.useState('start'); // start | lobby | game
   const[lobbyCode,setLobbyCode]=React.useState('');
   const[players,setPlayers]=React.useState([]); // [{name,on,host}] in Beitrittsreihenfolge
@@ -12386,10 +12415,10 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
   };
 
   // ── Lobby erstellen / beitreten ──
-  const createLobby=()=>{
+  const createLobby=(priv)=>{
     setError('');resetAll();setLoading(true);
     wsActiveRef.current=true;
-    WSNET.openLobby(randId(4),{mode:'kh'},wsMeta(),wsTrampRef.current);
+    WSNET.openLobby(randId(4),priv?{mode:'kh',priv:1}:{mode:'kh'},wsMeta(),wsTrampRef.current);
   };
   const joinByCode=(code)=>{
     setError('');resetAll();setLoading(true);
@@ -12598,6 +12627,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
       return;
     }
     if(joinCode){if(onJoinCodeUsed)onJoinCodeUsed();joinByCode(joinCode);}
+    else if(neu){if(onNeuUsed)onNeuUsed();createLobby(neu.priv);} // Startseite: Lobby direkt anlegen
   },[]);
 
   // Liste offener King-of-the-Hill-Lobbys (nur auf dem Startbildschirm)
@@ -12677,7 +12707,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume}){
             })}
           </div>
           <div style={{background:'var(--card)',borderRadius:16,padding:'16px',border:'1.5px solid var(--border)',marginBottom:14,boxShadow:'var(--shadow-soft)'}}>
-            <button data-e2e="kh-create" onClick={createLobby} disabled={loading} style={{width:'100%',padding:'13px',
+            <button data-e2e="kh-create" onClick={()=>createLobby(0)} disabled={loading} style={{width:'100%',padding:'13px',
               background:loading?'var(--border)':'#3b82f6',color:loading?'var(--subtle)':'white',border:'none',borderRadius:10,
               cursor:loading?'not-allowed':'pointer',fontWeight:800,fontSize:14,fontFamily:'system-ui,-apple-system,sans-serif',
               boxShadow:loading?'none':'0 2px 8px rgba(59,130,246,0.3)'}}>
