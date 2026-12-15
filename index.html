@@ -2685,7 +2685,7 @@ function TierIcon({icon,size,color}){
   if(icon==='bronze')return <MedalIcon size={s} color="#b45309" letter="3"/>;
   return <MedalIcon size={s} color="#78716c" letter="4"/>;
 }
-function RankedScreen({account,t,darkMode,goBack,onStart,features,wsRouter}){
+function RankedScreen({account,t,darkMode,goBack,onStart,features,wsRouter,autoStart}){
   const[queue,setQueue]=React.useState(null);
   const[elapsed,setElapsed]=React.useState(0);
   const[foundMsg,setFoundMsg]=React.useState('');
@@ -2736,6 +2736,12 @@ function RankedScreen({account,t,darkMode,goBack,onStart,features,wsRouter}){
     try{WSNET.cancelRanked();}catch(e){}
     setQueue(null);setElapsed(0);setFoundMsg('');setPreMatch(null);setPreMatchTimer(15);
   };
+  // Von der Startseite geoeffnet: sofort suchen statt erst die Modus-Karte zu zeigen (Tunay 15.12.); ohne Konto bleibt der Anmelde-Hinweis
+  const autoRkRef=React.useRef(false);
+  React.useEffect(function(){
+    if(!autoStart||autoRkRef.current||!account||queue||!feat.rankedDuel)return;
+    autoRkRef.current=true;joinQueue('duel');
+  },[autoStart,account,queue]);
 
   React.useEffect(function(){
     if(!queue||!account)return;
@@ -3024,10 +3030,14 @@ function WeltligaScreen({account,t,lang,darkMode,goBack,wsRouter,onLogin,onClip,
     return function(){v.zu();if(verbRef.current===v)verbRef.current=null;};
   },[account?account.key:null,!!queue]);
   // Von der Zeile in der Online-Liste geoeffnet: sobald das Land da ist, einmal direkt suchen (ohne Land bleibt die Landwahl)
-  const autoRef=React.useRef(false);
+  // Direkt suchen nur, wenn dieses Konto sein Land schon vor dem Oeffnen hatte (gemerkt aus dem letzten Besuch); wer es gerade erst
+  // waehlt, sieht die Seite (kein ueberraschender Suchstart). Der Server-Stand kann erst nach der Anmeldung da sein, daher der Merker.
+  const autoRef=React.useRef(false);const landGemerkt=React.useRef(null);
+  if(landGemerkt.current===null&&account){try{landGemerkt.current=!!localStorage.getItem('ww_land_'+account.key);}catch(e){landGemerkt.current=false;}}
   React.useEffect(function(){
     if(!autoStart||autoRef.current||!account||!wl||!wl.land||queue||wlLimit)return;
-    autoRef.current=true;joinQueue();
+    autoRef.current=true;
+    if(landGemerkt.current)joinQueue();
   },[autoStart,account,wl,queue,wlLimit]);
   React.useEffect(function(){
     if(!queue)return;
@@ -7155,7 +7165,7 @@ function App(){
         <div className="pl-shell"><div className="pl-core" data-e2e="pl-lobbys">
           {flash?<div className="pl-fehler" data-e2e="pl-fehler">{flash}</div>:null}
           {feat('online')&&(
-            <div className="pl-row pl-zeile pl-wl" data-wl="menu" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
+            <div className="pl-row pl-zeile pl-wl" data-wl="menu" onClick={()=>{setWlAuto(true);setNavDir('fwd');setScreen('weltliga');}}>
               <div className="pl-rt"><b>{t('wl_titel')}</b><i>{wlSucheListe(globalStats.wlSuche).length?<WlSucheZeile t={t} suche={globalStats.wlSuche} klein/>:t('wl_menuDesc')}</i></div>
               <span className="pl-join">{t('hxPlay')}</span>
               <div className="pl-flags" data-e2e="pl-flaggen">{['DE','TR','BR','US','FR','JP','GB','IT','KR'].map(function(c){return <WlFlagge key={c} land={c} h={15}/>;})}</div>
@@ -7196,7 +7206,7 @@ function App(){
             wlTop.length?(
               <div data-wl="top">
                 {wlTop.map(function(x,i){return(
-                  <div key={x[0]} data-wl-top={x[0]} className="pl-row pl-zeile" onClick={()=>{setWlAuto(false);setNavDir('fwd');setScreen('weltliga');}}>
+                  <div key={x[0]} data-wl-top={x[0]} className="pl-row pl-zeile" onClick={()=>{setWlAuto(true);setNavDir('fwd');setScreen('weltliga');}}>
                     <div className="pl-rt pl-nat"><em>{i+1}</em><WlFlagge land={x[0]} h={16}/><b>{wlLandName(x[0],lang)}</b></div><u>{x[1].toLocaleString(lang)}</u>
                   </div>
                 );})}
@@ -7873,7 +7883,7 @@ function App(){
 
   if(screen==='ranked'){
     return <RankedScreen account={account} t={t} darkMode={darkMode} goBack={goBack} wsRouter={wsLobbyTrampRef.current}
-      onStart={doStartRanked} features={adminCfg.features}/>;
+      onStart={doStartRanked} features={adminCfg.features} autoStart={true}/>;
   }
 
   if(screen==='weltliga'){
