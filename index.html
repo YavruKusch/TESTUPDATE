@@ -960,7 +960,7 @@
   .ww-zwei .ww-pinfo{min-width:0;}
   @media (max-height:700px){.ww-khich>div{height:36px;}}
   /* kurze Bildschirme (Handy mit Browser-Leisten): Karten und Leiste flacher, damit das Brett Platz behaelt */
-  @media (max-height:700px){
+  @media (max-height:700px),(max-width:500px){
     .ww-duell .ww-pcard{margin-bottom:3px;padding-top:3px;padding-bottom:3px;}
     .ww-duell .ww-pcard .ww-figslot{width:32px;height:32px;}
     .ww-duell .ww-pcard .ww-stone{width:28px!important;height:28px!important;}
@@ -972,6 +972,7 @@
     .ww-game .ww-unten{margin-top:2px;}
   }
   /* Querformat am Handy: alles links in einer Spalte, das Brett rechts in voller Hoehe */
+  @media (max-width:500px) and (orientation:portrait){.ww-game{padding-left:3px!important;padding-right:3px!important;}}
   /* Breite Fenster (Computer, Tablet quer) bekommen dieselbe Anordnung: Spalte links, Brett rechts in voller Hoehe (Tunay 2026-12-15 "Brett viel zu klein, ganze Breite nutzen") */
   @media (orientation:landscape) and (max-height:520px),(min-width:900px) and (min-aspect-ratio:4/3){
     .ww-game{position:relative;align-items:flex-start!important;justify-content:center;padding-left:calc(8px + env(safe-area-inset-left))!important;}
@@ -1254,6 +1255,8 @@ let COLS=9,ROWS=13,WW=8;const BARR=10;
 // PC (breites Fenster + Maus): das Brett waechst mit der Fensterhoehe statt bei 40-50 px stehen zu bleiben (Tunay 2026-11-13 "wirkt eingeengt"); Handy und Tablet unveraendert.
 // 320 px Luft fuer Kopf, Spielerkarten, Ziel-Leisten und die Mauer-Leiste unten; die Mauer-Dicke waechst mit (WW).
 const PC_BREIT=window.innerWidth>=1100&&!!window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+// Rahmen-Dicke des Bretts: am schmalen Handy duenn, damit die Felder die Breite nutzen (Tunay 2026-12-15 "Race zu klein")
+const RP=window.innerWidth<500?5:13;
 function pcFeld(zeilen,alt,max){return PC_BREIT?Math.max(alt,Math.min(max,Math.floor((window.innerHeight-320)/zeilen))):alt;}
 let CELL=Math.max(34,Math.min(40,Math.floor((window.innerWidth-46)/COLS)));
 // Feldgröße je Modus setzen. Classic bleibt 9x13. Duell: Blitz 7x7, Standard 9x9.
@@ -1630,7 +1633,7 @@ function useBrettPlatz(){
   },[el]);
   return[setEl,platz];
 }
-function passFeld(platz,spalten,zeilen){return Math.max(14,Math.min(110,Math.floor(Math.min((platz.w-28)/spalten,(platz.h-34)/zeilen))));}
+function passFeld(platz,spalten,zeilen){return Math.max(14,Math.min(110,Math.floor(Math.min((platz.w-2*RP-2)/spalten,(platz.h-2*RP-8)/zeilen))));}
 
 const kopfKnopf={height:40,padding:'0 14px',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,
   background:'linear-gradient(var(--hx-plate1),var(--hx-plate2))',color:'var(--hx-ink)',border:'3px solid var(--hx-line)',borderRadius:14,
@@ -6898,7 +6901,7 @@ function App(){
     const rect=gridRef.current.getBoundingClientRect();
     const flip=gameMode==='online'&&onlineRole==='B'&&selectedMap==='duel';
     let ry=e.clientY-rect.top;if(flip)ry=ROWS*CELL-ry;
-    return grooveWall(e.clientX-rect.left,ry,CELL,ROWS,COLS);
+    return grooveWall(e.clientX-rect.left,ry,CELL,ROWS,COLS,undefined,function(r,c){return validDot(r,c)||(!!cur&&cur.r===r&&cur.c===c);},previewKey);
   };
   const rilleBewegt=(e)=>{
     rilleMaus.current=e.pointerType==='mouse';
@@ -9506,7 +9509,7 @@ function App(){
     :gameTimeMode==='blitz-10'?'10'+t('secLabel')+' / '+t('perTurn')
     :'';
   if(screen==='game'&&brettPlatz){CELL=passFeld(brettPlatz,COLS,ROWS);WW=Math.max(6,Math.round(CELL*0.15));}
-  const wwBreite=Math.max(COLS*CELL+26,344);
+  const wwBreite=Math.max(COLS*CELL+2*RP,344);
   return (
     <div ref={gameContainerRef} className="ww-game ww-duell" style={{...sCont,'--ww-breite':wwBreite+'px'}}>
 
@@ -9838,7 +9841,7 @@ function App(){
 
       {/* Grid */}
       <div ref={brettRef} className="ww-slot">
-      <div key={gameNum} className="ww-frame" style={{position:'relative',width:COLS*CELL+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div key={gameNum} className="ww-frame" style={{position:'relative',width:COLS*CELL+2*RP,margin:'0 auto',borderRadius:RP+11,padding:RP,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)',
         animation:'game-enter 0.46s cubic-bezier(0.22,1,0.36,1) backwards'}}>
       <div className="ww-edge ww-edge-t" style={kantenStil(selectedMap==='duel'?MC[gameMode==='online'&&onlineRole==='B'?'B':'A']:'#22c55e',darkMode)}/>
@@ -11506,7 +11509,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
     if(!rilleMaus.current||!canPlace||dragging||pendingWall||!gridRef.current)return null;
     const rect=gridRef.current.getBoundingClientRect();
     let ry=e.clientY-rect.top;if(boardFlip)ry=ROWS2*CELL2-ry;
-    return grooveWall(e.clientX-rect.left,ry,CELL2,ROWS2,COLS2);
+    return grooveWall(e.clientX-rect.left,ry,CELL2,ROWS2,COLS2,undefined,function(r,c){return validDot(r,c)||(!!cur&&cur.r===r&&cur.c===c);},previewKey);
   };
   const rilleBewegt=(e)=>{
     rilleMaus.current=e.pointerType==='mouse';
@@ -12099,7 +12102,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
   const activeTm=isOnline?(myTurnNow?myTeam:TEAM_2V2(turn)):team;
   if(brettPlatz){CELL2=passFeld(brettPlatz,COLS2,ROWS2);WW2=Math.max(6,Math.round(CELL2*0.15));}
   return(
-    <div className="ww-game ww-zwei" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(COLS2*CELL2+26,344)+'px'}}>
+    <div className="ww-game ww-zwei" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(COLS2*CELL2+2*RP,344)+'px'}}>
       <MenuBG dark={darkMode}/>
       {connBanner}
       <SpielKopf titel="Hupsy Wall Race">
@@ -12172,7 +12175,7 @@ function TwoVTwo({t,darkMode,onExit,account,onRecordResult,joinCode,onJoinCodeUs
       )}
 
       <div ref={brettRef} className="ww-slot">
-      <div className="ww-frame" style={{position:'relative',width:COLS2*CELL2+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div className="ww-frame" style={{position:'relative',width:COLS2*CELL2+2*RP,margin:'0 auto',borderRadius:RP+11,padding:RP,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
         <div className="ww-edge ww-edge-t" style={kantenStil(KANTE[boardFlip?'B':'A'],darkMode)}/>
         <div className="ww-edge ww-edge-b" style={kantenStil(KANTE[boardFlip?'A':'B'],darkMode)}/>
@@ -12596,7 +12599,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,
     const rect=gridRef.current.getBoundingClientRect();
     const k=((rot/90)|0)%4,co=[1,0,-1,0][k],si=[0,1,0,-1][k];
     const dx=e.clientX-(rect.left+rect.width/2),dy=e.clientY-(rect.top+rect.height/2),hs=rect.width/2;
-    return grooveWall(hs+(co*dx+si*dy),hs+(-si*dx+co*dy),CELLK,R,C);
+    return grooveWall(hs+(co*dx+si*dy),hs+(-si*dx+co*dy),CELLK,R,C,undefined,function(r,c){return dots.some(function(m){return m.r===r&&m.c===c;})||(!!cur&&cur.r===r&&cur.c===c);},previewKey);
   };
   const rilleBewegt=(e)=>{
     rilleMaus.current=e.pointerType==='mouse';
@@ -12961,7 +12964,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,
           );
   };
   return(
-    <div className="ww-game" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(boardW+26,344)+'px'}}>
+    <div className="ww-game" style={{...sCont,background:'transparent',position:'relative',zIndex:1,'--ww-breite':Math.max(boardW+2*RP,344)+'px'}}>
       <MenuBG dark={darkMode}/>
       {connBanner}
       <SpielKopf titel="Hupsy Wall Race">
@@ -12982,7 +12985,7 @@ function KingHill({t,darkMode,onExit,account,joinCode,onJoinCodeUsed,resume,neu,
 
       {/* Brett (gedreht, damit man selbst unten sitzt) */}
       <div ref={brettRef} className="ww-slot">
-      <div className="ww-frame" style={{position:'relative',width:boardW+26,margin:'0 auto',borderRadius:24,padding:13,
+      <div className="ww-frame" style={{position:'relative',width:boardW+2*RP,margin:'0 auto',borderRadius:RP+11,padding:RP,
         background:'var(--hx-bf)',boxShadow:'0 6px 0 var(--hx-bfe),0 18px 24px -8px var(--hx-sh)'}}>
         <div ref={gridRef} data-e2e="kh-board" data-rot={rot} data-turn={gs.turn} data-v={gs.v} data-seat={seat} data-walls={gs.walls?gs.walls.join(','):''} data-hover={previewKey||''}
           onPointerDown={e=>{rilleMaus.current=e.pointerType==='mouse';}} onPointerMove={rilleBewegt}

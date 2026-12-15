@@ -103,12 +103,22 @@ function snapWall2(x,y,orient,R,C,CL){
 // PC (Maus): welche Mauer sitzt unter dem Zeiger? x,y = Zeiger relativ zum Brett (bei gedrehtem Brett schon umgerechnet), CL = Feldgroesse,
 // R/C = Zeilen/Spalten. Die Mauer liegt auf der naechsten Rille (zwei Felder lang, auf die naechste Kreuzung zentriert); in der Feldmitte
 // (weiter als zone*CL von jeder Rille) gibt es null, dort bleibt der Klick fuer die Figur. Aussenkanten des Bretts sind keine Rille.
-function grooveWall(x,y,CL,R,C,zone){
+function grooveWall(x,y,CL,R,C,zone,zugZelle,bisher){
+  // zugZelle(r,c): ist das Feld unter dem Zeiger ein erlaubtes Zugfeld (oder die eigene Figur)? Dort zaehlt nur ein schmaler Streifen an der Rille als Mauer,
+  // sonst setzt ein Klick auf den Zug versehentlich eine Mauer (Tunay 2026-12-15 "man verklickt sich sehr oft"). bisher: die gerade gezeigte Vorschau bleibt
+  // kleben, solange der Zeiger nur knapp ueber die Mitte zwischen zwei Kreuzungen wandert (kein Springen um ein Feld).
+  let z=zone||0.25;
+  if(zugZelle){const cr=Math.floor(y/CL),cc=Math.floor(x/CL);if(cr>=0&&cr<R&&cc>=0&&cc<C&&zugZelle(cr,cc))z=Math.min(z,0.1);}
   const fx=x/CL,fy=y/CL,gx=Math.round(fx),gy=Math.round(fy);
   const dx=(gx>=1&&gx<=C-1)?Math.abs(fx-gx):Infinity,dy=(gy>=1&&gy<=R-1)?Math.abs(fy-gy):Infinity;
-  if(Math.min(dx,dy)>(zone||0.25))return null;
-  if(dx<dy)return 'V-'+Math.min(Math.max(gy-1,0),R-2)+'-'+(gx-1);
-  return 'H-'+(gy-1)+'-'+Math.min(Math.max(gx-1,0),C-2);
+  if(Math.min(dx,dy)>z)return null;
+  const k=dx<dy?'V-'+Math.min(Math.max(gy-1,0),R-2)+'-'+(gx-1):'H-'+(gy-1)+'-'+Math.min(Math.max(gx-1,0),C-2);
+  if(bisher&&bisher!==k){
+    const a=bisher.split('-'),b=k.split('-');
+    if(a[0]==='H'&&b[0]==='H'&&a[1]===b[1]&&Math.abs(+a[2]-(+b[2]))===1&&Math.abs(fx-(+a[2]+1))<=0.65&&Math.abs(fy-(+a[1]+1))<=z)return bisher;
+    if(a[0]==='V'&&b[0]==='V'&&a[2]===b[2]&&Math.abs(+a[1]-(+b[1]))===1&&Math.abs(fy-(+a[1]+1))<=0.65&&Math.abs(fx-(+a[2]+1))<=z)return bisher;
+  }
+  return k;
 }
 function wallPos2(key,CL){
   const a=key.split('-');const type=a[0],r=+a[1],c=+a[2];
