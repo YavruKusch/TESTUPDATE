@@ -7744,14 +7744,14 @@ function App(){
               {t('werbungFrage')+' '}
               <span onClick={function(){setNavDir('fwd');setScreen('legal');}} style={{textDecoration:'underline',cursor:'pointer'}}>{t('werbungMehr')}</span>
             </div>
-            <div style={{display:'flex',gap:8}}>
-              {/* KVKK/EU: Zustimmen und Ablehnen gleich gross und gleich auffaellig; Zustimmen steht zuerst (nur die Reihenfolge, nicht die Gestaltung) */}
+            <div style={{display:'flex',flexDirection:'column',gap:8}}>
+              {/* KVKK/EU: Zustimmen und Ablehnen gleich gross und gleich auffaellig; Zustimmen steht oben (nur die Reihenfolge, nicht die Gestaltung) */}
               <button onClick={function(){try{localStorage.setItem('ww_cookie_consent2','all');}catch(e){}setCookieConsent('all');}}
-                style={{flex:1,padding:'11px 8px',borderRadius:11,background:'var(--bg)',color:'var(--text)',border:'1.5px solid var(--border)',cursor:'pointer',fontWeight:700,fontSize:12,fontFamily:'system-ui,-apple-system,sans-serif'}}>
+                style={{width:'100%',padding:'13px 8px',borderRadius:11,background:'var(--bg)',color:'var(--text)',border:'1.5px solid var(--border)',cursor:'pointer',fontWeight:700,fontSize:12,fontFamily:'system-ui,-apple-system,sans-serif'}}>
                 {t('werbungJa')}
               </button>
               <button onClick={function(){try{localStorage.setItem('ww_cookie_consent2','necessary');}catch(e){}setCookieConsent('necessary');}}
-                style={{flex:1,padding:'11px 8px',borderRadius:11,background:'var(--bg)',color:'var(--text)',border:'1.5px solid var(--border)',cursor:'pointer',fontWeight:700,fontSize:12,fontFamily:'system-ui,-apple-system,sans-serif'}}>
+                style={{width:'100%',padding:'13px 8px',borderRadius:11,background:'var(--bg)',color:'var(--text)',border:'1.5px solid var(--border)',cursor:'pointer',fontWeight:700,fontSize:12,fontFamily:'system-ui,-apple-system,sans-serif'}}>
                 {t('werbungNein')}
               </button>
             </div>
