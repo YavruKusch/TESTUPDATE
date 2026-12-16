@@ -1065,8 +1065,6 @@
   .pl-scr{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 46px);}
   .pl-stores{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:flex-start;}
   .pl-stores a{display:block;line-height:0;}.pl-stores img{height:42px;width:auto;display:block;}
-  .pl-and{height:42px;border:.5px solid var(--hl);border-radius:8px;padding:0 14px;display:flex;flex-direction:column;justify-content:center;}
-  .pl-and small{font-size:9px;letter-spacing:.16em;color:var(--mut);}.pl-and span{font-size:13px;font-weight:500;}
   .pl-hint{text-align:center;font-size:12px;color:var(--mut);margin:6px 0 18px;}
   .pl-top{display:flex;justify-content:space-between;align-items:center;}
   .pl-top a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;text-decoration:none;}
@@ -1718,8 +1716,8 @@ function gruppenGefiltert(feats,gruppen,istApp){
 }
 // Revanche: faelliges Vollbild zuerst (js/werbung.js), danach weiter wie immer
 function nachWerbung(fn){if(window.WWWerbung)WWWerbung.weiter(fn);else fn();}
-// App-Hinweis "Hol dir die App": Adresse je Store (leer = "bald" ohne Link); Android bis zum Store-Start ueber den Tester-Weg (Instagram)
-var HX_STORES={android:{url:'',test:'https://www.instagram.com/hupsy.app/'},ios:{url:'',test:''}};
+// App-Hinweis "Hol dir die App": Adresse je Store (leer = "bald" ohne Link); Wall Race ist in beiden Stores oeffentlich
+var HX_STORES={android:{url:'https://play.google.com/store/apps/details?id=app.hupsy.wallrace',test:''},ios:{url:'https://apps.apple.com/app/id6828859992',test:''}};
 function hxHeute(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 // hoechstens 1x je Kalendertag und Geraet; ohne nutzbaren Speicher nie von selbst zeigen
 function hxAppFaellig(){try{return localStorage.getItem('ww_apphinweis')!==hxHeute();}catch(e){return false;}}
@@ -7137,7 +7135,7 @@ function App(){
     const plMitCode=function(){if(!/^[A-Z0-9]{4}$/.test(plCode))return;setFlash('');plKetteRef.current=plCode;setPlCode('');joinLobby(plCode,'1v1');};
     const plSetze=function(k,f,v){setPlWahl(function(w){var n={...w};n[k]={...w[k]};n[k][f]=v;return n;});};
     const plZehn=feat('blitz')&&feat('blitzTime10');
-    const plBadge={en:['appstore-en.svg',126],tr:['appstore-tr.svg',159],fr:['appstore-fr.svg',133]}[lang]||['appstore.svg',126];
+    const plBadge={en:['appstore-en.svg',126,'googleplay-en.png'],tr:['appstore-tr.svg',159,'googleplay-tr.png'],fr:['appstore-fr.svg',133,'googleplay-fr.png']}[lang]||['appstore.svg',126,'googleplay.png'];
     const plErstellen=function(k){
       var w=plWahl[k];
       if(k==='tv2'){setTv2Resume(false);setTv2JoinCode(null);setTv2Neu({priv:w.priv});setNavDir('fwd');setScreen('twovtwo');return;}
@@ -7220,14 +7218,10 @@ function App(){
         </div>
       ):null}
       <div className="pl-scr">
-        {/* Store-Links: App Store links, Google Play rechts ("bald", solange Wall Race dort nicht oeffentlich ist) */}
+        {/* Store-Links: App Store links, Google Play rechts */}
         <div className="pl-stores">
           <a href={HX_STORES.ios.url||'https://apps.apple.com/app/id6828859992'} target="_blank" rel="noopener noreferrer" data-e2e="pl-appstore"><img src={plBadge[0]} alt="App Store" width={plBadge[1]} height={42}/></a>
-          {HX_STORES.android.url?(
-            <a href={HX_STORES.android.url} target="_blank" rel="noopener noreferrer"><div className="pl-and"><small>ANDROID</small><span>Google Play</span></div></a>
-          ):(
-            <div className="pl-and"><small>ANDROID</small><span>{t('plBald')}</span></div>
-          )}
+          <a href={HX_STORES.android.url} target="_blank" rel="noopener noreferrer" data-e2e="pl-googleplay"><img src={plBadge[2]} alt="Google Play" width={141} height={42}/></a>
         </div>
         <div className="pl-hint">{t('plWeniger')}</div>
         <div className="pl-top">
