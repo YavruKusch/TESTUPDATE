@@ -1072,11 +1072,10 @@
   .pl-top a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600;text-decoration:none;}
   .pl-me{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:var(--acc);background:var(--surf);border:.5px solid var(--hl);box-shadow:0 0 0 4px var(--halo),inset 0 1px 0 var(--shine);}
   .pl-me svg{width:19px;height:19px;}
-  .pl-head{text-align:center;margin:24px 0 36px;}
-  .pl-head small{display:flex;align-items:center;justify-content:center;gap:14px;font-size:11px;letter-spacing:.62em;text-transform:uppercase;color:var(--acc);font-weight:600;}
-  .pl-head small::before,.pl-head small::after{content:"";width:52px;height:1px;background:linear-gradient(90deg,transparent,var(--acc));}
-  .pl-head small::after{transform:scaleX(-1);}
-  .pl-h1{font-family:var(--disp);font-size:52px;font-weight:200;letter-spacing:-.018em;line-height:1.1;margin:8px 0 0;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .pl-head{text-align:center;margin:18px 0 28px;}
+  .pl.dark{--gold:#f1d491;}.pl.light{--gold:#b88a2e;}
+  .pl-med{width:76px;height:76px;margin:0 auto;border-radius:22px;background:var(--surf);border:1px solid var(--hl);box-shadow:var(--sh),inset 0 1px 0 var(--shine);display:flex;align-items:center;justify-content:center;}
+  .pl-h1{font-family:var(--disp);font-size:40px;font-weight:200;letter-spacing:-.018em;line-height:1.1;margin:14px 0 0;background:var(--title);-webkit-background-clip:text;background-clip:text;color:transparent;}.pl-h1 b{font-weight:300;}
   .pl-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   @media (max-width:349px){.pl-modes{grid-template-columns:1fr;}} /* kleine Handys: Kartentexte passen sonst nicht (TR, FR) */
   @media (min-width:350px) and (max-width:379px){.pl-scr .pl-seg button{flex:1 1 auto;}} /* 360 px: Schalterhaelften nach Textlaenge (TR "10 sn/hamle") */
@@ -7249,7 +7248,10 @@ function App(){
           </div>
         )}
         {kopfWerbung&&<div ref={function(el){if(el&&window.WWWerbung)WWWerbung.kopf(el);}} style={{width:320,maxWidth:'100%',height:100,margin:'14px auto 0'}}/>}
-        <div className="pl-head"><small>Hupsy</small><h1 className="pl-h1">Wall Race</h1></div>
+        <div className="pl-head">
+          <div className="pl-med" aria-hidden="true"><svg width="54" height="54" viewBox="0 0 64 64" fill="none"><path d="M10 14L20 50L32 26L44 50L54 14" stroke="var(--gold)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="32" cy="12" r="5" fill="var(--acc)"/></svg></div>
+          <h1 className="pl-h1"><b>Hupsy</b> Wall Race</h1>
+        </div>
         <div className="pl-modes">
           {feat('online')&&feat('duel')&&plKasten('duel',t('duel'),<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.6"/><circle cx="12" cy="19" r="2.6"/><path d="M5 12h14"/></svg>)}
           {feat('online')&&feat('race')&&plKasten('race',t('classic'),<svg viewBox="0 0 24 24"><path d="M4 20V4M4 5h10l-2 3.5L14 12H4"/><path d="M14 19h6m-3-3 3 3-3 3"/></svg>)}
