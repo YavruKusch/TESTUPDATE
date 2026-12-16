@@ -7241,10 +7241,10 @@ function App(){
           <div data-e2e="pl-werbung-erlauben" style={{margin:'14px 0 0',padding:'20px 16px 18px',borderRadius:20,background:'linear-gradient(135deg,#ffe27a 0%,#ffb84d 100%)',border:'2px solid #fff2b8',boxShadow:'0 10px 30px rgba(255,184,77,0.35)',textAlign:'center',fontFamily:'system-ui,-apple-system,sans-serif'}}>
             <style>{'@keyframes wwPuls{0%,100%{box-shadow:0 0 0 0 rgba(26,18,0,0.45)}50%{box-shadow:0 0 0 9px rgba(26,18,0,0)}}@media (prefers-reduced-motion:reduce){[data-e2e=pl-werbung-erlauben-knopf]{animation:none!important}}'}</style>
             <div style={{fontSize:22,fontWeight:900,color:'#2a1800',lineHeight:1.2}}>{t('werbungBannerTitel')}</div>
-            <div style={{fontSize:13,color:'#5c3d00',fontWeight:600,margin:'6px 0 14px',lineHeight:1.4}}>{t('werbungBannerSub')}</div>
-            <button data-e2e="pl-werbung-erlauben-knopf" onClick={function(){try{localStorage.setItem('ww_cookie_consent2','all');}catch(e){}setCookieConsent('all');}}
+            <div style={{height:14}}/>
+            <button data-e2e="pl-werbung-erlauben-knopf" onClick={function(){try{localStorage.removeItem('ww_cookie_consent2');}catch(e){}setCookieConsent(null);}}
               style={{width:'100%',padding:'17px 8px',borderRadius:14,background:'#2a1800',color:'#ffe27a',border:'none',cursor:'pointer',fontWeight:900,fontSize:18,letterSpacing:0.3,animation:'wwPuls 1.8s ease-out infinite',fontFamily:'system-ui,-apple-system,sans-serif'}}>
-              {t('werbungErlauben')}
+              {t('werbungJa')}
             </button>
           </div>
         )}
